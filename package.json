@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "coleccion:importar": "node scripts/importar-coleccion.mjs",
     "tarjetas": "node scripts/generar-tarjetas.mjs",
+    "polvo": "node scripts/generar-polvo.mjs",
     "visor:clave": "node scripts/clave-visor.mjs"
   },
   "dependencies": {

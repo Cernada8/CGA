@@ -14,6 +14,7 @@ import { AvisoDrop } from "@/components/ui/AvisoDrop";
 import { Cabecera } from "@/components/ui/Cabecera";
 import { Puerta } from "@/components/laberinto/Puerta";
 import { getArchivo, getDropActivo, getProximoDrop } from "@/lib/drops";
+import { TEMA_DESTACADA } from "@/lib/equipaciones";
 import { EMAIL_CONTACTO, INSTAGRAM_URL, SITIO_URL } from "@/lib/marca";
 import { jsonLd as jsonLdHtml } from "@/lib/seo";
 
@@ -50,9 +51,10 @@ export default async function Inicio() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
       <Cabecera
+        tema={TEMA_DESTACADA}
         centro={aviso ? <AvisoDrop variante="cabecera" fechaIso={aviso.fecha} textoInicial={aviso.texto} /> : null}
       />
-      <main id="contenido">
+      <main id="contenido" style={TEMA_DESTACADA}>
         <Manifiesto />
         <DropActual drop={dropActivo} hayArchivo={archivo.length > 0} />
         {/* La cuenta atrás solo aparece cuando hay una próxima prenda con fecha anunciada */}
@@ -91,7 +93,7 @@ export default async function Inicio() {
         {/* Barra fija de móvil: dentro de <main> para que quede inert mientras la puerta está cerrada */}
         {aviso ? <AvisoDrop variante="barra" fechaIso={aviso.fecha} textoInicial={aviso.texto} /> : null}
       </main>
-      <Pie />
+      <Pie tema={TEMA_DESTACADA} />
       <Puerta />
     </>
   );

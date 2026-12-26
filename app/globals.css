@@ -479,32 +479,151 @@
       animation: none;
     }
   }
-  /* Lo que se puede pedir ahora, en una línea al pie de la primera pantalla. El logo sigue solo en el centro */
-  .portada-aviso {
+
+  /* ----- Con equipación: sale del polvo de su color ----- */
+  .portada--equipo .portada-logo {
     position: absolute;
-    inset: auto 0 max(1.25rem, env(safe-area-inset-bottom));
-    display: flex;
-    justify-content: center;
-    padding-inline: 1rem;
+    top: calc(4rem + 2.5svh);
+    left: 50%;
+    width: min(86vw, 41svh);
+    margin-left: calc(min(86vw, 41svh) / -2);
   }
-  .portada-aviso a {
-    display: inline-flex;
-    min-height: 2.75rem;
+  .portada-equipo {
+    --ancho-equipo: min(34rem, 100vw - 1rem, (100svh - 25.5rem) * 1.16);
+    position: absolute;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    display: block;
+    width: var(--ancho-equipo);
+    margin-left: calc(var(--ancho-equipo) / -2);
+  }
+  /* Las dos prendas a la misma escala: guardan su tamaño real entre sí. El short, un poco por delante */
+  .portada-equipo__fotos {
+    position: relative;
+    display: block;
+    aspect-ratio: 374 / 322;
+  }
+  .portada-equipo__camiseta,
+  .portada-equipo__short {
+    position: absolute;
+    display: block;
+  }
+  .portada-equipo__camiseta {
+    top: 0;
+    left: 0;
+    width: 58%;
+  }
+  .portada-equipo__short {
+    right: 0;
+    bottom: 0;
+    width: 46.8%;
+  }
+  .portada-equipo__texto {
+    display: flex;
+    min-height: 3rem;
     align-items: center;
-    gap: 0.6rem;
-    padding-inline: 1.1rem;
-    border-radius: 999px;
-    background: rgb(10 10 10 / 0.72);
+    justify-content: center;
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
     font-weight: 700;
     font-stretch: 90%;
+    white-space: nowrap;
   }
-  .portada-aviso a:active {
-    opacity: 0.7;
+  .portada-equipo__texto > span {
+    padding-bottom: 0.3rem;
+    border-bottom: 2px solid var(--cga-acento);
+  }
+  .portada-equipo:active {
+    opacity: 0.8;
   }
   @media (hover: hover) {
-    .portada-aviso a:hover {
-      background: var(--cga-negro);
+    .portada-equipo:hover .portada-equipo__texto {
+      color: var(--cga-acento);
     }
+  }
+  .portada-equipo:focus-visible {
+    outline-offset: -2px;
+  }
+  /* El polvo se queda detrás de la ropa: donde va el logo, el fondo es siempre oscuro y se lee sin halos.
+     Velo del negro de base por encima del polvo (hace lo mismo que una máscara y cuesta mucho menos) */
+  .portada--equipo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgb(10 10 10 / 0.94) 10%,
+      rgb(10 10 10 / 0.92) 36%,
+      rgb(10 10 10 / 0) 52%,
+      rgb(10 10 10 / 0) 84%,
+      rgb(10 10 10 / 0.85) 95%
+    );
+  }
+  @media (min-width: 1024px), (min-aspect-ratio: 1 / 1) {
+    .portada--equipo {
+      --lado: max(1.5rem, 50vw - 38.5rem);
+    }
+    .portada--equipo .portada-logo {
+      --ancho-logo: min(38.5vw, 38rem, (100svh - 8rem) * 1.31);
+      top: calc(50svh + 2rem - var(--ancho-logo) / 2.62);
+      left: var(--lado);
+      width: var(--ancho-logo);
+      margin-left: 0;
+    }
+    .portada-equipo {
+      --ancho-equipo: min(44vw, 39.6rem, (100svh - 11.5rem) * 1.16);
+      right: var(--lado);
+      bottom: clamp(0.25rem, 3svh, 1.75rem);
+      left: auto;
+      margin-left: 0;
+    }
+    .portada-equipo__texto {
+      font-size: 1.25rem;
+    }
+    .portada--equipo::before {
+      background:
+        linear-gradient(rgb(10 10 10 / 0) 76%, rgb(10 10 10 / 0.9) 92%),
+        linear-gradient(to right, rgb(10 10 10 / 0.96) 34%, rgb(10 10 10 / 0.88) 44%, rgb(10 10 10 / 0) 62%);
+    }
+  }
+  /* Pantallas grandes: crece con el resto de la web */
+  @media (min-width: 1800px) {
+    .portada--equipo {
+      --lado: max(1.5rem, 50vw - 48.5rem);
+    }
+    .portada--equipo .portada-logo {
+      --ancho-logo: min(46rem, (100svh - 8rem) * 1.31);
+    }
+    .portada-equipo {
+      --ancho-equipo: min(48rem, (100svh - 11.5rem) * 1.16);
+    }
+  }
+  @media (min-width: 2400px) {
+    .portada--equipo {
+      --lado: max(1.5rem, 50vw - 60.5rem);
+    }
+    .portada--equipo .portada-logo {
+      --ancho-logo: min(56rem, (100svh - 8rem) * 1.31);
+    }
+    .portada-equipo {
+      --ancho-equipo: min(60rem, (100svh - 11.5rem) * 1.16);
+    }
+  }
+  /* Móvil tumbado */
+  @media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+    .portada-equipo {
+      --ancho-equipo: min(44vw, (100svh - 8.5rem) * 1.16);
+    }
+    .portada-equipo__texto {
+      min-height: 2.75rem;
+      margin-top: 0.25rem;
+      font-size: 1.0625rem;
+    }
+  }
+  .anim [data-anim="equipo"] {
+    transform: translateY(56px);
   }
   .anim [data-anim="logo"] {
     transform: translateY(28px) scale(0.96);
@@ -538,6 +657,15 @@
   @media (max-width: 1023px) and (orientation: portrait) {
     .portada-poster {
       background-image: url("/hero/polvo-movil.webp");
+    }
+  }
+  /* La misma imagen con el color de cada equipación (al añadir otra: npm run polvo -- <slug>) */
+  .portada[data-equipo="s23-machine"] .portada-poster {
+    background-image: url("/hero/polvo-escritorio-s23-machine.webp");
+  }
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .portada[data-equipo="s23-machine"] .portada-poster {
+      background-image: url("/hero/polvo-movil-s23-machine.webp");
     }
   }
   .portada-polvo[data-lista] + .portada-poster {

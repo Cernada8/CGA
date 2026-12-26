@@ -109,8 +109,9 @@ export function iniciarPolvo(canvas: HTMLCanvasElement, seccion: HTMLElement, { 
   const uConMascara = u("uConMascara"), uAspecto = u("uAspecto"), uManchas = u("uManchas");
   gl.uniform1i(u("uMask"), 0);
 
-  // Tinte: el acento del drop activo (cambia solo con el tema)
-  const acento = getComputedStyle(document.documentElement).getPropertyValue("--cga-acento").trim() || "#a39c84";
+  // Tinte: el de la equipación que se anuncia o, si no hay, el acento del drop activo (cambia solo con el tema)
+  const estilo = getComputedStyle(seccion);
+  const acento = estilo.getPropertyValue("--cga-polvo").trim() || estilo.getPropertyValue("--cga-acento").trim() || "#a39c84";
   const rgb = /^#?([0-9a-f]{6})$/i.exec(acento)?.[1] ?? "a39c84";
   gl.uniform3f(uTinte, ...([0, 2, 4].map((i) => parseInt(rgb.slice(i, i + 2), 16) / 255) as [number, number, number]));
 

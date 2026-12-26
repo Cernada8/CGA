@@ -68,6 +68,7 @@ export function AnimarPortada({ children }: { children: React.ReactNode }) {
       return;
     }
     const logo = raiz.querySelector<HTMLElement>('[data-anim="logo"]');
+    const equipo = raiz.querySelector<HTMLElement>('[data-anim="equipo"]');
     const despues = [...raiz.querySelectorAll<HTMLElement>('[data-anim="despues"]')];
     const animaciones: Animation[] = [];
 
@@ -77,6 +78,12 @@ export function AnimarPortada({ children }: { children: React.ReactNode }) {
       if (logo) {
         animaciones.push(
           logo.animate([{ transform: "translateY(28px) scale(0.96)" }, { transform: "none" }], { ...comunes, duration: ms(DURACION.lenta) * 1.2 }),
+        );
+      }
+      // La equipación sale del polvo: sube desde más abajo y un poco después (solo transform: se ve desde el principio)
+      if (equipo) {
+        animaciones.push(
+          equipo.animate([{ transform: "translateY(56px)" }, { transform: "none" }], { ...comunes, duration: ms(DURACION.lenta) * 1.5, delay: ms(STAGGER * 2) }),
         );
       }
       despues.forEach((d, i) => {

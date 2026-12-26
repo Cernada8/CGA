@@ -2,9 +2,9 @@ import { MarcaTexto } from "@/components/ui/Logo";
 import { EMAIL_CONTACTO, INSTAGRAM_URL, INSTAGRAM_USUARIO } from "@/lib/marca";
 import { SECCIONES } from "@/lib/secciones";
 
-export function Pie({ bordeSuperior = true }: { bordeSuperior?: boolean }) {
+export function Pie({ bordeSuperior = true, tema }: { bordeSuperior?: boolean; tema?: React.CSSProperties }) {
   return (
-    <footer className={`${bordeSuperior ? "border-t border-gris-oscuro" : ""}`}>
+    <footer style={tema} className={`${bordeSuperior ? "border-t border-gris-oscuro" : ""}`}>
       <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-8 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex items-start gap-5">
           <MarcaTexto variante="vertical" ancho={64} className="text-blanco" />

@@ -7,10 +7,11 @@ import { MenuMovil, NavEscritorio } from "./MenuSecciones";
  *  `centro`: hueco central opcional (desde 1024 px), p. ej. el recordatorio de la próxima prenda; si no lo hay,
  *  ahí van los atajos a las secciones. En el móvil, los atajos van en el menú.
  *  `discreta`: en las páginas con acción propia (pedir, colaborar) «Síguenos» pasa a contorno (icono en el móvil)
- *  para no competir con ella. En la portada manda seguir en Instagram. */
-export function Cabecera({ centro, discreta = false }: { centro?: React.ReactNode; discreta?: boolean } = {}) {
+ *  para no competir con ella. En la portada manda seguir en Instagram.
+ *  `tema`: colores de la equipación que se anuncia (solo en la portada). */
+export function Cabecera({ centro, discreta = false, tema }: { centro?: React.ReactNode; discreta?: boolean; tema?: React.CSSProperties } = {}) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 border-b border-gris-oscuro/60 bg-negro/85 backdrop-blur-sm">
+    <header style={tema} className="fixed inset-x-0 top-0 z-30 border-b border-gris-oscuro/60 bg-negro/85 backdrop-blur-sm">
       {/* Lo primero al tabular: saltar la cabecera e ir directo al contenido (solo se ve con el foco) */}
       <a href="#contenido" className="saltar">
         Saltar al contenido

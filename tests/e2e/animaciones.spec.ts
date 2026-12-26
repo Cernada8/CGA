@@ -33,6 +33,34 @@ test.describe("animaciones", () => {
     expect(await logo.getAttribute("style")).toBeFalsy();
   });
 
+  test("portada: logo y equipación enteros, sin pisarse, en cualquier pantalla", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // se mide la posición final, no la entrada
+    for (const [width, height] of [[390, 844], [390, 664], [320, 568], [844, 390], [768, 1024], [1024, 768], [1440, 900], [2560, 1300]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const cajas = await page.evaluate(() =>
+        ["header", ".portada-logo", ".portada-equipo__fotos", ".portada-equipo__texto"].map((q) => {
+          const r = document.querySelector(q)!.getBoundingClientRect();
+          return { q, x: r.x, y: r.y, d: r.right, b: r.bottom };
+        }),
+      );
+      const talla = `${width}x${height}`;
+      for (const c of cajas) {
+        expect(c.x, `${talla} ${c.q}`).toBeGreaterThanOrEqual(0);
+        expect(c.d, `${talla} ${c.q}`).toBeLessThanOrEqual(width);
+        expect(c.b, `${talla} ${c.q}`).toBeLessThanOrEqual(height);
+      }
+      cajas.forEach((a, i) =>
+        cajas.slice(i + 1).forEach((b) => {
+          const pisan = a.x < b.d - 1 && b.x < a.d - 1 && a.y < b.b - 1 && b.y < a.b - 1;
+          expect(pisan, `${talla}: ${a.q} y ${b.q}`).toBe(false);
+        }),
+      );
+    }
+    await page.getByRole("link", { name: "S23 Machine 2.0, ya disponible" }).click();
+    await expect(page).toHaveURL(/\/colaboraciones\/s23-machine$/);
+  });
+
   test("al recorrer la página entera no queda nada oculto ni hay saltos de diseño", async ({ page }) => {
     await page.addInitScript(() => {
       (window as unknown as { __cls: number }).__cls = 0;

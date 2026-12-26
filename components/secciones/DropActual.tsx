@@ -6,6 +6,7 @@ import { FotoPrenda } from "@/components/ui/FotoPrenda";
 import { AtajosGrupos, TituloGrupo, filasJustificadas } from "@/components/ui/GruposPrendas";
 import { agrupar } from "@/lib/categorias";
 import type { Drop, Producto } from "@/lib/drops";
+import { TEMA_DESTACADA } from "@/lib/equipaciones";
 
 const NOMBRE_LINEA: Record<Producto["linea"], string | null> = {
   general: null,
@@ -18,7 +19,8 @@ export function DropActual({ drop, hayArchivo = true }: { drop: Drop | null; hay
     <section aria-labelledby="lo-nuevo" className="scroll-mt-20 border-t border-gris-oscuro bg-carbon">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
         <Cinta id="lo-nuevo" entradilla={hayArchivo ? "Cada prenda sale una vez. Cuando se acaba, pasa a «Ya no hay» y no vuelve." : "Cada prenda sale una vez. Cuando se acaba, se acaba."}>Lo nuevo</Cinta>
-        <AnuncioEquipacion />
+        {/* Si la equipación ya es la protagonista de la portada, no se repite justo debajo */}
+        {TEMA_DESTACADA ? null : <AnuncioEquipacion />}
 
         {drop && drop.productos.length > 0 ? (
           <GruposNuevo productos={drop.productos} />
