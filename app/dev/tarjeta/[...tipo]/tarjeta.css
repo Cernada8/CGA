@@ -191,3 +191,30 @@ body:has(#tarjeta) {
   font-weight: 700;
   color: var(--cga-acento);
 }
+
+/* Equipación: dos vistas del rashguard con la versión en hueco detrás */
+.tarjeta__equipacion-fotos {
+  position: absolute;
+  inset: 0 auto 0 44px;
+  isolation: isolate;
+  display: flex;
+  width: 530px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.tarjeta__equipacion-fotos .pieza {
+  width: 258px;
+  flex: none;
+}
+.tarjeta__version {
+  position: absolute;
+  top: 52px;
+  z-index: -1;
+  color: transparent;
+  font-size: 320px;
+  font-weight: 900;
+  font-stretch: 68%;
+  line-height: 0.8;
+  -webkit-text-stroke: 6px var(--cga-acento);
+}

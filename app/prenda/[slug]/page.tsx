@@ -4,14 +4,18 @@ import { notFound } from "next/navigation";
 import { Pie } from "@/components/secciones/Pie";
 import { BotonInstagram } from "@/components/ui/BotonInstagram";
 import { Cabecera } from "@/components/ui/Cabecera";
+import { Compartir } from "@/components/ui/Compartir";
 import { FotoPrenda } from "@/components/ui/FotoPrenda";
+import { PedirPorInstagram } from "@/components/ui/PedirPorInstagram";
+import { Relacionadas } from "@/components/ui/Relacionadas";
 import { getPrenda, getPrendas, type Producto } from "@/lib/drops";
-import { INSTAGRAM_DM_URL, SITIO_URL } from "@/lib/marca";
+import { SITIO_URL } from "@/lib/marca";
+import { mensajePedir } from "@/lib/mensajes";
 import { jsonLd, OG_BASE } from "@/lib/seo";
 import tarjetas from "@/lib/tarjetas.json";
+import { variablesDeTema } from "@/lib/tema";
 
 const TARJETAS = new Set<string>(tarjetas);
-import { variablesDeTema } from "@/lib/tema";
 
 // Una página por prenda: se generan todas al publicar y, con Supabase, se refrescan como mucho cada minuto.
 export const revalidate = 60;
@@ -52,6 +56,7 @@ export default async function PaginaPrenda({ params }: Props) {
   const ficha = await getPrenda((await params).slug);
   if (!ficha) notFound();
   const { producto, tema, agotada, anterior, siguiente } = ficha;
+  const disponibles = (await getPrendas()).filter((f) => !f.agotada).map((f) => f.producto);
   const nombre = producto.nombre ?? "Prenda de CGA";
   const seccion = agotada ? { id: "ya-no-hay", nombre: "Ya no hay" } : { id: "lo-nuevo", nombre: "Lo nuevo" };
   const linea = NOMBRE_LINEA[producto.linea];
@@ -151,15 +156,16 @@ export default async function PaginaPrenda({ params }: Props) {
             ) : (
               // En el móvil el botón va fijo abajo, a mano del pulgar, desde el primer momento
               <div className="prenda__pedir">
-                <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" className="boton-pedir">
-                  Escríbenos por Instagram
-                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                </a>
-                <p className="mt-3 text-center text-sm text-blanco/80 lg:text-left lg:text-base">
-                  Dinos el modelo («{nombre}») y tu talla. Sale una vez: cuando se acaba, se acaba.
-                </p>
+                <PedirPorInstagram
+                  mensaje={mensajePedir(nombre)}
+                  nota={`Dinos el modelo («${nombre}») y tu talla. Sale una vez: cuando se acaba, se acaba.`}
+                />
               </div>
             )}
+
+            <div className="mt-6">
+              <Compartir titulo={`${nombre} · CGA Training Hard`} ruta={`/prenda/${producto.slug}`} />
+            </div>
 
             {anterior || siguiente ? (
               <nav aria-label={`Más prendas de «${seccion.nombre}»`} className="prenda__mas">
@@ -181,6 +187,7 @@ export default async function PaginaPrenda({ params }: Props) {
             ) : null}
           </div>
         </article>
+        <Relacionadas producto={producto} disponibles={disponibles} agotada={agotada} />
       </main>
       <Pie />
       {/* Hueco para que la barra fija de pedir (móvil) no tape el final del pie */}

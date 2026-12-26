@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Pieza } from "@/components/coleccion/Pieza";
 import { Insignia, MarcaTexto } from "@/components/ui/Logo";
 import { COLECCION } from "@/lib/coleccion";
 import { getPrenda } from "@/lib/drops";
+import { getEquipacion, type Equipacion } from "@/lib/equipaciones";
 import { INSTAGRAM_USUARIO } from "@/lib/marca";
+import "@/components/coleccion/equipacion.css";
 import "./tarjeta.css";
 
 // Plantillas de las tarjetas para compartir (Open Graph / X / WhatsApp / Instagram), 1200 × 630.
@@ -25,6 +28,15 @@ export default async function Tarjeta({ params }: Props) {
     return (
       <Marco>
         <Prenda ficha={ficha} />
+      </Marco>
+    );
+  }
+  if (tipo === "equipacion" && slug) {
+    const equipacion = getEquipacion(slug);
+    if (!equipacion) notFound();
+    return (
+      <Marco>
+        <TarjetaEquipacion equipacion={equipacion} />
       </Marco>
     );
   }
@@ -82,6 +94,30 @@ function Colaboraciones() {
         {short ? <img src={short.delante.src} alt="" className="tarjeta__pieza tarjeta__pieza--2" /> : null}
       </div>
       <Pie />
+    </>
+  );
+}
+
+/** Como la lona de la campaña: rashguard por delante y por detrás, y el nombre en grande */
+function TarjetaEquipacion({ equipacion: e }: { equipacion: Equipacion }) {
+  const [camiseta] = e.piezas;
+  return (
+    <>
+      <span className="tarjeta__halo tarjeta__halo--derecha" aria-hidden="true" />
+      <div className="tarjeta__equipacion-fotos" style={e.acento ? ({ "--cga-acento": e.acento.acento } as React.CSSProperties) : undefined}>
+        {e.version ? <span className="tarjeta__version">{e.version}</span> : null}
+        <Pieza prenda={camiseta} cara="delante" sizes="600px" decorativa prioridad />
+        <Pieza prenda={camiseta} cara="detras" sizes="600px" decorativa prioridad />
+      </div>
+      <div className="tarjeta__ficha">
+        <div style={{ width: 150 }}>
+          <MarcaTexto variante="horizontal" ancho="fluido" />
+        </div>
+        <h1 className="tarjeta__nombre">{e.nombre}</h1>
+        <p className="tarjeta__detalle">{e.de ?? "Equipación de colaboración"}</p>
+        <p className="tarjeta__estado">{e.disponible ? "Ya disponible." : "¿Una así para tu academia? Hablemos."}</p>
+      </div>
+      <Pie variante="prenda" />
     </>
   );
 }

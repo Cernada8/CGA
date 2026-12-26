@@ -13,15 +13,17 @@ export type PropsPrueba = { motor: Motor; reducido: boolean; alSuperar: () => vo
 const PRUEBAS = [PruebaLaberinto, PruebaGanas, PruebaLema] as const;
 
 type Props = {
+  /** Prueba por la que se empieza (0, 1 o 2): las anteriores ya se superaron en otra visita */
+  inicial?: number;
   alSuperar: () => void;
   alRevelar: () => void;
   alTerminar: () => void;
 };
 
 /** Secuencia de las tres pruebas. Al superar cada una, su letra se estampa en la barra; al final, revelado C-G-A. */
-export function PuertaJuego({ alSuperar, alRevelar, alTerminar }: Props) {
+export function PuertaJuego({ inicial = 0, alSuperar, alRevelar, alTerminar }: Props) {
   const [motor, setMotor] = useState<Motor | null>(null);
-  const [paso, setPaso] = useState(0);
+  const [paso, setPaso] = useState(inicial);
   const [reducido] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const escena = useRef<HTMLDivElement>(null);
   const ocupado = useRef(false);

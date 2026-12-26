@@ -1,13 +1,25 @@
 import { notFound } from "next/navigation";
 import { Estadisticas } from "@/components/admin/Estadisticas";
 import { Marco } from "@/components/admin/Marco";
-import type { Resumen } from "@/lib/admin/visitas";
+import type { Objetivo, Resumen } from "@/lib/admin/visitas";
 import "../../admin/panel.css";
 
 // Vista previa del panel de visitas con datos INVENTADOS de ejemplo (solo para revisar el diseño).
 // Solo en local o con CGA_RUTAS_DEV=1, como el resto de /dev. Nunca se enseña como dato real.
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Vista previa: visitas", robots: { index: false, follow: false } };
+
+const OBJETIVO: Objetivo = {
+  desde: "2026-01-01T00:00:00Z",
+  eventos: { instagram: 96, mensaje: 41, email: 3, compartir: 12, "puerta-vista": 420, "puerta-empieza": 300, "puerta-constancia": 240, "puerta-ganas": 225, "puerta-actitud": 210, "puerta-entra": 208 },
+  contactan: 121,
+  lugares: [
+    { clave: "/#cabecera", total: 48 },
+    { clave: "/colaboraciones/s23-machine", total: 31 },
+    { clave: "/#como-conseguirlo", total: 17 },
+    { clave: "/prenda/camiseta-oversize-gorila", total: 9 },
+  ],
+};
 
 export default function Vista() {
   if (process.env.NODE_ENV === "production" && process.env.CGA_RUTAS_DEV !== "1") notFound();
@@ -51,7 +63,7 @@ export default function Vista() {
   };
   return (
     <Marco titulo="Visitas a la web (ejemplo)">
-      <Estadisticas resumen={resumen} rangos={[7, 30, 90]} />
+      <Estadisticas resumen={resumen} objetivo={OBJETIVO} rangos={[7, 30, 90]} />
     </Marco>
   );
 }

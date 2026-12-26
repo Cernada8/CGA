@@ -1,0 +1,151 @@
+/* Página de una equipación y su anuncio en la portada */
+
+/* La prenda entera: la caja descuenta el margen transparente de la imagen, no recorta nada visible */
+.pieza {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.pieza img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+.equipacion__nombre {
+  margin-top: 0.35rem;
+  font-size: clamp(2.6rem, 9vw, 6rem);
+  font-weight: 900;
+  font-stretch: 78%;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/* Escena: móvil 2 × 2, escritorio en fila. --u = px por unidad de imagen, igual para todas las piezas */
+.equipacion__escena {
+  --hueco: 1rem;
+  --u: calc((min(100vw, 40rem) - 2rem - var(--hueco)) / 1350);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.25rem var(--hueco);
+  width: min(100%, 40rem);
+  margin: 1.75rem auto 0;
+}
+.equipacion__escena .pieza {
+  flex: none;
+  width: calc(var(--ancho-pieza) * var(--u));
+}
+/* Número de versión en hueco, detrás de las prendas, como en la lona de la campaña */
+.equipacion__version {
+  position: relative;
+  z-index: -1;
+  flex: 0 0 100%;
+  margin-bottom: -21%;
+  color: transparent;
+  font-size: min(48vw, 19rem);
+  font-weight: 900;
+  font-stretch: 70%;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  text-align: center;
+  -webkit-text-stroke: clamp(3px, 0.9vw, 6px) var(--cga-acento);
+}
+@media (min-width: 1024px) {
+  .equipacion__escena {
+    --hueco: 1.75rem;
+    /* Las cuatro vistas suman unas 2.440 unidades de ancho */
+    --u: calc((min(100vw, 80rem) - 3rem - 3 * var(--hueco)) / 2450);
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .equipacion__version {
+    margin-bottom: -9.5%;
+    font-size: min(27vw, 22rem);
+  }
+}
+
+.equipacion__pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2.5rem;
+  text-align: center;
+}
+.equipacion__pie .prenda__pedir p {
+  text-align: center;
+}
+.equipacion__pie > .boton-pedir {
+  max-width: 24rem;
+}
+@media (min-width: 1024px) {
+  .equipacion__pie .prenda__pedir {
+    margin-top: 1.5rem;
+  }
+}
+
+.equipacion__otras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.25rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .equipacion__otras {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+.equipacion__otra {
+  display: block;
+}
+.equipacion__otra-fotos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.equipacion__otra-fotos .pieza {
+  width: calc(var(--ancho-pieza) / 700 * 100%);
+}
+.equipacion__otra-nombre {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--mov-rapida) var(--mov-transicion);
+}
+@media (hover: hover) {
+  .equipacion__otra:hover .equipacion__otra-nombre {
+    text-decoration-color: var(--cga-acento);
+  }
+}
+
+/* ---------- Anuncio en la portada ---------- */
+.anuncio-equipacion {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  margin-block: 3rem 4.5rem;
+}
+.anuncio-equipacion__fotos {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+}
+.anuncio-equipacion__fotos .pieza {
+  width: 48%;
+}
+@media (min-width: 1024px) {
+  .anuncio-equipacion {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}

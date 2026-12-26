@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import type { Resumen } from "@/lib/admin/visitas";
+import type { Objetivo, Resumen } from "@/lib/admin/visitas";
 import { clienteContador, contadorConfigurado } from "@/lib/supabase/contador";
 
 // Acceso «solo ver» con nombre y contraseña (sin cuenta de Supabase). Solo enseña las visitas; no hay nada
@@ -81,4 +81,9 @@ export async function leerResumenVisor(dias: number): Promise<Resumen | null> {
   const { data, error } = await clienteContador().rpc("resumen_visitas_visor", { p_clave: process.env.VISOR_CLAVE_BD, p_dias: dias });
   if (error || !data) return null;
   return data as Resumen;
+}
+
+export async function leerObjetivoVisor(dias: number): Promise<Objetivo | null> {
+  const { data, error } = await clienteContador().rpc("resumen_objetivo_visor", { p_clave: process.env.VISOR_CLAVE_BD, p_dias: dias });
+  return error || !data ? null : (data as Objetivo);
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AnimarTarjetas } from "@/components/animacion/AnimarTarjetas";
+import { AnuncioEquipacion } from "@/components/coleccion/AnuncioEquipacion";
 import { Cinta } from "@/components/ui/Cinta";
 import { FotoPrenda } from "@/components/ui/FotoPrenda";
 import { AtajosGrupos, clasesRejilla, TituloGrupo, filasJustificadas } from "@/components/ui/GruposPrendas";
@@ -18,9 +19,11 @@ export function DropActual({ drop, hayArchivo = true }: { drop: Drop | null; hay
     <section aria-labelledby="lo-nuevo" className="scroll-mt-20 border-t border-gris-oscuro bg-carbon">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
         <Cinta id="lo-nuevo" entradilla={hayArchivo ? "Cada prenda sale una vez. Cuando se acaba, pasa a «Ya no hay» y no vuelve." : "Cada prenda sale una vez. Cuando se acaba, se acaba."}>Lo nuevo</Cinta>
+        <AnuncioEquipacion />
 
         {drop && drop.productos.length > 0 ? (
-          <GruposNuevo productos={drop.productos} />        ) : (
+          <GruposNuevo productos={drop.productos} />
+        ) : (
           <p className="mt-12 text-lg text-gris">Ahora mismo no hay nada nuevo. Lo próximo se anuncia en Instagram.</p>
         )}
 

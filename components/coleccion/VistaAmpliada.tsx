@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ALTO_IMAGEN, ANCHO_IMAGEN, SIZES_VISTA, type CaraPrenda, type PrendaColeccion } from "@/lib/coleccion";
 import { cargarMotor } from "@/lib/gsap-cliente";
@@ -311,7 +312,15 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
             Escríbenos por Instagram
             <span className="sr-only"> (se abre en una pestaña nueva)</span>
           </a>
-          <p className="vista__nota">¿Una así para tu academia o tu equipo? Hablemos.</p>
+          <p className="vista__nota">
+            {prenda.equipacion ? (
+              <Link href={`/colaboraciones/${prenda.equipacion}`} className="vista__pagina">
+                Ver la equipación completa
+              </Link>
+            ) : (
+              "¿Una así para tu academia o tu equipo? Hablemos."
+            )}
+          </p>
         </div>
       </div>
     </dialog>

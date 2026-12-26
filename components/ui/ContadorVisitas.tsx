@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { eventoDeEnlace, lugarDe, medir } from "@/lib/medir";
 
 /**
  * Apunta una visita por página vista (también al navegar dentro de la web). Sin cookies ni almacenamiento:
@@ -19,5 +20,17 @@ export function ContadorVisitas() {
       // sin sendBeacon: no pasa nada, es solo estadística
     }
   }, [ruta]);
+
+  // El objetivo de la web: cuántos van a Instagram, escriben o mandan un correo, y desde dónde.
+  // Un solo oyente para todos los enlaces, presentes y futuros.
+  useEffect(() => {
+    const alPulsar = (e: MouseEvent) => {
+      const enlace = (e.target as Element | null)?.closest?.("a[href]");
+      const evento = enlace && !location.pathname.startsWith("/admin") ? eventoDeEnlace((enlace as HTMLAnchorElement).href) : null;
+      if (enlace && evento) medir(evento, lugarDe(enlace));
+    };
+    addEventListener("click", alPulsar, { capture: true, passive: true });
+    return () => removeEventListener("click", alPulsar, { capture: true });
+  }, []);
   return null;
 }

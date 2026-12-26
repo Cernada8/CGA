@@ -1,6 +1,8 @@
 // Constantes compartidas de la puerta de entrada (servidor y cliente).
 
 export const CLAVE_PUERTA = "cga:laberinto:superado";
+/** Pruebas ya superadas (1 o 2) si se deja a medias: al volver se sigue por ahí */
+export const CLAVE_PASO = "cga:laberinto:paso";
 export const EVENTO_PUERTA_ABIERTA = "cga:puerta-abierta";
 /** ?entrar=directo: enlace para patrocinadores y academias. Abre la puerta y la recuerda. */
 export const PARAMETRO_ENTRAR = "entrar";

@@ -4,7 +4,7 @@ import { Estadisticas } from "@/components/admin/Estadisticas";
 import { Aviso } from "@/components/admin/ui";
 import { Insignia } from "@/components/ui/Logo";
 import { RANGOS } from "@/lib/admin/visitas";
-import { haySesionVisor, leerResumenVisor } from "@/lib/visor";
+import { haySesionVisor, leerObjetivoVisor, leerResumenVisor } from "@/lib/visor";
 import { salirVisor } from "../acciones";
 
 export const metadata = { title: "Visitas" };
@@ -14,7 +14,7 @@ export default async function VisitasVisor({ searchParams }: { searchParams: Pro
   if (!(await haySesionVisor())) redirect("/admin/visor");
   const pedido = Number((await searchParams).dias);
   const dias = (RANGOS as readonly number[]).includes(pedido) ? pedido : 30;
-  const resumen = await leerResumenVisor(dias);
+  const [resumen, objetivo] = await Promise.all([leerResumenVisor(dias), leerObjetivoVisor(dias)]);
   return (
     <div className="adm">
       <header className="adm-barra">
@@ -33,7 +33,7 @@ export default async function VisitasVisor({ searchParams }: { searchParams: Pro
       <main id="contenido" className="adm-contenido">
         <h1 className="adm-titulo">Visitas a la web</h1>
         {resumen ? (
-          <Estadisticas resumen={resumen} rangos={RANGOS} ruta="/admin/visor/visitas" />
+          <Estadisticas resumen={resumen} objetivo={objetivo} rangos={RANGOS} ruta="/admin/visor/visitas" />
         ) : (
           <Aviso ok={false}>No se han podido leer las visitas. Inténtalo de nuevo en un momento.</Aviso>
         )}

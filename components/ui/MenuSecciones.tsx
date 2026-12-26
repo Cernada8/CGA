@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
 // Atajos a las secciones de la portada. En escritorio van en la cabecera; en el móvil, en un menú a pantalla
@@ -14,13 +15,17 @@ export const SECCIONES = [
   { id: "como-conseguirlo", nombre: "Cómo conseguirlo", escritorio: true },
 ] as const;
 
+/** Fuera de la portada, «Colaboraciones» va directa a su página: academias y marcas no tienen que pasar la puerta */
+const destino = (id: string, ruta: string) => (id === "colaboraciones" && ruta !== "/" ? "/colaboraciones" : `/#${id}`);
+
 export function NavEscritorio() {
+  const ruta = usePathname();
   return (
     <nav aria-label="Secciones" className="hidden lg:block">
       <ul className="nav-cabecera">
         {SECCIONES.filter((s) => s.escritorio).map((s) => (
           <li key={s.id}>
-            <a href={`/#${s.id}`}>{s.nombre}</a>
+            <a href={destino(s.id, ruta)}>{s.nombre}</a>
           </li>
         ))}
       </ul>
@@ -29,6 +34,7 @@ export function NavEscritorio() {
 }
 
 export function MenuMovil() {
+  const ruta = usePathname();
   const dialogo = useRef<HTMLDialogElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
 
@@ -67,7 +73,7 @@ export function MenuMovil() {
               {SECCIONES.map((s) => (
                 <li key={s.id}>
                   {/* Se cierra al pulsar y el navegador baja a la sección */}
-                  <a href={`/#${s.id}`} onClick={cerrar}>
+                  <a href={destino(s.id, ruta)} onClick={cerrar}>
                     {s.nombre}
                   </a>
                 </li>

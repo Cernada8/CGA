@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Perchero } from "@/components/coleccion/Perchero";
+import { Hablemos } from "@/components/secciones/Hablemos";
 import { Pie } from "@/components/secciones/Pie";
 import { Cabecera } from "@/components/ui/Cabecera";
 import { COLECCION } from "@/lib/coleccion";
@@ -70,6 +71,8 @@ export default function PaginaColaboraciones() {
             </div>
           </section>
         ) : null}
+
+        <Hablemos />
 
         <div className="mx-auto max-w-4xl px-4 pt-8 pb-24 sm:px-6">
           <p>

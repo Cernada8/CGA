@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Cuenta, Resumen } from "@/lib/admin/visitas";
+import type { Evento } from "@/lib/medir";
+import type { Cuenta, Objetivo, Resumen } from "@/lib/admin/visitas";
 
 const NUM = new Intl.NumberFormat("es-ES");
 const PAIS = new Intl.DisplayNames(["es"], { type: "region" });
@@ -20,11 +21,17 @@ const NOMBRE_ORIGEN: Record<string, string> = {
 };
 
 const fecha = (iso: string) => new Date(`${iso}T00:00:00Z`);
-const nombreRuta = (r: string) => NOMBRE_RUTA[r] ?? (r.startsWith("/prenda/") ? `Prenda: ${r.slice(8).replaceAll("-", " ")}` : r);
+const nombreRuta = (r: string) => NOMBRE_RUTA[r] ?? (r.startsWith("/prenda/")
+    ? `Prenda: ${r.slice(8).replaceAll("-", " ")}`
+    : r.startsWith("/colaboraciones/")
+      ? `Equipación: ${r.slice(16).replaceAll("-", " ")}`
+      : r.startsWith("/#")
+        ? `Portada: ${r.slice(2).replaceAll("-", " ")}`
+        : r);
 const nombrePais = (c: string) => (c === "??" ? "Desconocido" : (PAIS.of(c) ?? c));
 
 /** Panel de visitas: cifras grandes, gráfica por día y de dónde viene la gente. Sin librerías (SVG propio). */
-export function Estadisticas({ resumen, rangos, ruta = "/admin/estadisticas" }: { resumen: Resumen; rangos: readonly number[]; ruta?: string }) {
+export function Estadisticas({ resumen, objetivo = null, rangos, ruta = "/admin/estadisticas" }: { resumen: Resumen; objetivo?: Objetivo | null; rangos: readonly number[]; ruta?: string }) {
   const { por_dia } = resumen;
   const dias = por_dia.length || 1;
   const media = resumen.visitas / dias;
@@ -55,6 +62,8 @@ export function Estadisticas({ resumen, rangos, ruta = "/admin/estadisticas" }: 
         <Cifra titulo="Media al día" valor={Math.round(media * 10) / 10} nota={mejor && mejor.visitas > 0 ? `Mejor día: ${DIA_CORTO.format(fecha(mejor.dia))} (${NUM.format(mejor.visitas)})` : "—"} />
       </dl>
 
+      {objetivo?.desde ? <BloqueObjetivo objetivo={objetivo} /> : null}
+
       <section className="est-bloque" aria-labelledby="est-por-dia">
         <h2 id="est-por-dia" className="est-subtitulo">Visitas por día</h2>
         <Grafica por_dia={por_dia} />
@@ -71,6 +80,35 @@ export function Estadisticas({ resumen, rangos, ruta = "/admin/estadisticas" }: 
         Contador propio, sin cookies: no se guarda la IP ni nada que identifique a nadie. «Personas» cuenta visitantes distintos de cada día.
       </p>
     </div>
+  );
+}
+
+const PASOS_PUERTA: { evento: Evento; nombre: string }[] = [
+  { evento: "puerta-vista", nombre: "Ven la puerta" },
+  { evento: "puerta-empieza", nombre: "Empiezan" },
+  { evento: "puerta-constancia", nombre: "Superan Constancia" },
+  { evento: "puerta-ganas", nombre: "Superan Ganas" },
+  { evento: "puerta-actitud", nombre: "Superan Actitud" },
+  { evento: "puerta-entra", nombre: "Entran" },
+];
+
+/** Lo que de verdad importa a la marca, antes que las páginas vistas: contacto y cuánta gente deja la puerta fuera */
+function BloqueObjetivo({ objetivo }: { objetivo: Objetivo }) {
+  const { eventos } = objetivo;
+  const ven = eventos["puerta-vista"] ?? 0;
+  return (
+    <>
+      <dl className="est-cifras">
+        <Cifra titulo="Van a Instagram" valor={eventos.instagram ?? 0} nota="Personas que abren el perfil" />
+        <Cifra titulo="Escriben" valor={eventos.mensaje ?? 0} nota={`Abren el chat${eventos.email ? ` · ${NUM.format(eventos.email)} por email` : ""}`} />
+        <Cifra titulo="Comparten" valor={eventos.compartir ?? 0} nota="Usan el botón de compartir" />
+        <Cifra titulo="Pasan la puerta" valor={eventos["puerta-entra"] ?? 0} nota={ven ? `${Math.round(((eventos["puerta-entra"] ?? 0) / ven) * 100)} % de quienes la ven` : "—"} />
+      </dl>
+      <div className="est-listas">
+        <Lista id="est-puerta" titulo="La puerta, paso a paso" filas={PASOS_PUERTA.map((p) => ({ clave: p.evento, total: eventos[p.evento] ?? 0 }))} nombre={(c) => PASOS_PUERTA.find((p) => p.evento === c)?.nombre ?? c} unidad="personas" />
+        <Lista id="est-lugares" titulo="Desde dónde escriben o siguen" filas={objetivo.lugares} nombre={nombreRuta} unidad="personas" />
+      </div>
+    </>
   );
 }
 

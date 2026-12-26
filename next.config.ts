@@ -43,7 +43,6 @@ const cabecerasSeguridad = [
     value: [
       "accelerometer=()",
       "autoplay=(self)",
-      "browsing-topics=()",
       "camera=()",
       "display-capture=()",
       "fullscreen=(self)",
@@ -93,6 +92,10 @@ const nextConfig: NextConfig = {
     qualities: [75],
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
+  async redirects() {
+    // Enlace corto para anuncios y stories (temporal: puede apuntar a otra equipación más adelante)
+    return [{ source: "/s23", destination: "/colaboraciones/s23-machine", permanent: false }];
   },
   async headers() {
     return [

@@ -34,6 +34,14 @@ async function capturar(ruta, destino) {
   console.log(`${destino} (${Math.round(jpg.length / 1024)} KB)`);
 }
 
+// Equipaciones: public/og/equipacion/<slug>.jpg. Con «npm run tarjetas -- <url> equipaciones» solo se hacen estas.
+await mkdir("public/og/equipacion", { recursive: true });
+for (const [, slug] of sitemap.matchAll(/\/colaboraciones\/([a-z0-9-]+)<\/loc>/g)) await capturar(`equipacion/${slug}`, `public/og/equipacion/${slug}.jpg`);
+if (process.argv[3] === "equipaciones") {
+  await navegador.close();
+  process.exit(0);
+}
+
 await capturar("inicio", "app/opengraph-image.jpg");
 await capturar("inicio", "app/twitter-image.jpg");
 await writeFile("app/opengraph-image.alt.txt", ALT_INICIO);

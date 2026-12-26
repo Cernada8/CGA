@@ -175,6 +175,26 @@ test.describe("puerta de entrada", () => {
     await ctx.close();
   });
 
+  test("a medias y con destino: se sigue por la prueba pendiente y se entra a la prenda del enlace", async ({ browser }) => {
+    test.setTimeout(60_000);
+    const { ctx, page } = await nueva(browser, { reducedMotion: "reduce" });
+    await page.goto("/#ya-no-hay");
+    await page.getByRole("button", { name: "Empezar" }).click();
+    await resolverLaberinto(page);
+    await expect(page.locator('[data-letra="0"]')).toHaveAttribute("data-estado", "superada");
+    // Se va y vuelve: Constancia ya está hecha, pero sigue sin poder entrar
+    await page.reload();
+    await expect(page.locator("#puerta")).toBeVisible();
+    await expect(page.locator('[data-letra="0"]')).toHaveAttribute("data-estado", "superada");
+    await page.getByRole("button", { name: "Seguir donde lo dejaste" }).click();
+    await superarGanas(page);
+    await superarLema(page);
+    await expect(page.locator("#puerta")).toBeHidden({ timeout: 6000 });
+    await expect(page.locator("#ya-no-hay")).toBeInViewport();
+    expect(await page.evaluate(() => localStorage.getItem("cga:laberinto:paso"))).toBeNull();
+    await ctx.close();
+  });
+
   test("Ganas también se supera a toques (sin mantener pulsado)", async ({ browser }) => {
     const { ctx, page } = await nueva(browser);
     await page.goto("/");
