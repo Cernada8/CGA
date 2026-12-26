@@ -2,7 +2,7 @@
   "prendas": [
     {
       "slug": "s23-machine-camiseta",
-      "nombre": "Rashguard S23 Machine negro",
+      "nombre": "Rashguard S23 Machine 2.0",
       "tipo": "camiseta",
       "equipacion": "s23-machine",
       "descripcion": null,
@@ -13,7 +13,7 @@
         "src": "/coleccion/s23-machine-camiseta-delante.webp",
         "engancheX": 600,
         "engancheY": 120,
-        "alt": "Rashguard negro y dorado con corona y «$23 machine», por delante"
+        "alt": "Rashguard negro y dorado con corona y «S23 machine», por delante"
       },
       "detras": {
         "src": "/coleccion/s23-machine-camiseta-detras.webp",
@@ -24,7 +24,7 @@
     },
     {
       "slug": "s23-machine-short",
-      "nombre": "Short S23 Machine negro",
+      "nombre": "Short S23 Machine 2.0",
       "tipo": "short",
       "equipacion": "s23-machine",
       "descripcion": null,
@@ -35,7 +35,7 @@
         "src": "/coleccion/s23-machine-short-delante.webp",
         "engancheX": 602,
         "engancheY": 160,
-        "alt": "Pantalón corto negro con franja dorada y «$23», por delante"
+        "alt": "Pantalón corto negro con franja dorada y «S23», por delante"
       },
       "detras": {
         "src": "/coleccion/s23-machine-short-detras.webp",
@@ -57,13 +57,13 @@
         "src": "/coleccion/s23-machine-rojo-camiseta-delante.webp",
         "engancheX": 600,
         "engancheY": 120,
-        "alt": "Rashguard rojo y negro con franja tribal y «$23 machine» con corona, por delante"
+        "alt": "Rashguard rojo y negro con franja tribal y «S23 machine» con corona, por delante"
       },
       "detras": {
         "src": "/coleccion/s23-machine-rojo-camiseta-detras.webp",
         "engancheX": 600,
         "engancheY": 121,
-        "alt": "Rashguard rojo y negro con una gran corona y «$23 machine» a la espalda"
+        "alt": "Rashguard rojo y negro con una gran corona y «S23 machine» a la espalda"
       }
     },
     {
@@ -79,7 +79,7 @@
         "src": "/coleccion/s23-machine-rojo-short-delante.webp",
         "engancheX": 600,
         "engancheY": 160,
-        "alt": "Pantalón corto rojo y negro con corona y «$23» en dorado, por delante"
+        "alt": "Pantalón corto rojo y negro con corona y «S23» en dorado, por delante"
       },
       "detras": {
         "src": "/coleccion/s23-machine-rojo-short-detras.webp",

@@ -5,8 +5,10 @@ import { MenuMovil, NavEscritorio } from "./MenuSecciones";
 
 /** Cabecera fija con el CTA de Instagram siempre visible, también en móvil.
  *  `centro`: hueco central opcional (desde 1024 px), p. ej. el recordatorio de la próxima prenda; si no lo hay,
- *  ahí van los atajos a las secciones. En el móvil, los atajos van en el menú. */
-export function Cabecera({ centro }: { centro?: React.ReactNode } = {}) {
+ *  ahí van los atajos a las secciones. En el móvil, los atajos van en el menú.
+ *  `discreta`: en las páginas con acción propia (pedir, colaborar) «Síguenos» pasa a contorno (icono en el móvil)
+ *  para no competir con ella. En la portada manda seguir en Instagram. */
+export function Cabecera({ centro, discreta = false }: { centro?: React.ReactNode; discreta?: boolean } = {}) {
   return (
     <header className="fixed inset-x-0 top-0 z-30 border-b border-gris-oscuro/60 bg-negro/85 backdrop-blur-sm">
       {/* Lo primero al tabular: saltar la cabecera e ir directo al contenido (solo se ve con el foco) */}
@@ -24,9 +26,9 @@ export function Cabecera({ centro }: { centro?: React.ReactNode } = {}) {
           <Insignia tamano={44} alt="" prioridad />
         </Link>
         {centro ? null : <NavEscritorio />}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <BotonInstagram direccion="abajo" className={`boton-ig--cabecera ${discreta ? "boton-ig--discreto" : ""}`} />
           <MenuMovil />
-          <BotonInstagram direccion="abajo" className="boton-ig--cabecera" />
         </div>
       </div>
     </header>

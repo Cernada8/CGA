@@ -6,8 +6,8 @@ import { splitReveal } from "@/hooks/useSplitReveal";
 import { CURVA, DURACION } from "@/lib/motion";
 
 const PALABRAS = ["Constancia", "Ganas", "Actitud"] as const;
-/** Separación entre el arranque de cada palabra (s). Revelado completo: 2,4 s. */
-const PASO = 0.45;
+/** Separación entre el arranque de cada palabra (s). Revelado completo: 1,6 s. */
+const PASO = 0.28;
 
 /**
  * Momento estrella: al salir del laberinto se revelan Constancia, Ganas y Actitud, una a una,
@@ -33,9 +33,11 @@ export function RevelaCGA({ alTerminar }: { alTerminar: () => void }) {
       gsap.set(el, { visibility: "visible" });
       tl.add(tween.paused(false), i * PASO);
     });
-    tl.fromTo(destello, { opacity: 0 }, { opacity: 1, duration: DURACION.rapida, ease: CURVA.entrada }, 1.7)
+    tl.fromTo(destello, { opacity: 0 }, { opacity: 1, duration: DURACION.rapida, ease: CURVA.entrada }, 1.05)
       .to(destello, { opacity: 0, duration: DURACION.rapida, ease: CURVA.salida })
-      .to(raiz, { opacity: 0, duration: DURACION.rapida, ease: CURVA.salida }, 2.2);
+      .to(raiz, { opacity: 0, duration: DURACION.rapida, ease: CURVA.salida }, 1.4);
+    // Un toque lo termina: nadie espera a una animación
+    raiz.addEventListener("pointerdown", () => tl.progress(1), { once: true });
   });
 
   return (

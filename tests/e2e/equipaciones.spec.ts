@@ -21,7 +21,7 @@ test.describe("perchero de equipaciones", () => {
     await vista.getByRole("button", { name: "Detrás" }).click();
     await expect(vista.getByRole("button", { name: "Detrás" })).toHaveAttribute("aria-pressed", "true");
     await expect(vista.getByRole("img", { name: /por detrás/ })).toBeVisible();
-    await expect(vista.getByRole("link", { name: /Escríbenos por Instagram/ })).toHaveAttribute("href", /ig\.me/);
+    await expect(vista.getByRole("link", { name: /Pídela por Instagram/ })).toHaveAttribute("href", /ig\.me/);
     const { violations } = await new AxeBuilder({ page }).include(".vista").analyze();
     expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
     await page.keyboard.press("Escape");
@@ -42,27 +42,33 @@ test.describe("perchero de equipaciones", () => {
     await expect(primera).toBeFocused();
     // Aunque el navegador (Safari en iPhone) lo diera por foco visible, no se pinta nada
     await expect(primera).toHaveAttribute("data-sin-anillo", "");
-    expect(await primera.evaluate((b) => getComputedStyle(b).outlineStyle)).toBe("none");
+    expect(await primera.locator(".colgada__zona").evaluate((b) => getComputedStyle(b).outlineStyle)).toBe("none");
     // Una tecla sobre la percha devuelve el recuadro de foco
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowLeft");
     await expect(primera).toBeFocused();
     await expect(primera).not.toHaveAttribute("data-sin-anillo");
-    expect(await primera.evaluate((b) => getComputedStyle(b).outlineStyle)).toBe("solid");
+    expect(await primera.locator(".colgada__zona").evaluate((b) => getComputedStyle(b).outlineStyle)).toBe("solid");
   });
 
   test("cada equipación cuelga junta y desde una pieza se salta a la otra sin cerrar", async ({ page }) => {
     await page.goto("/colaboraciones");
-    // Camiseta y short seguidos; la etiqueta del conjunto solo en la primera pieza
+    // Camiseta y short seguidos; el nombre del conjunto, una vez y a la vista
     const slugs = await page.locator(".colgada").evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.slug));
     expect(slugs.indexOf("infames-negro-short")).toBe(slugs.indexOf("infames-negro-camiseta") + 1);
-    await expect(page.locator(".colgada__etiqueta")).toHaveCount(5);
+    await expect(page.locator(".colgada__pie")).toHaveCount(5);
+    await expect(page.locator(".colgada__pie").first()).toHaveText(/S23 Machine 2\.0\s*Ya disponible/);
     await page.goto("/colaboraciones?prenda=fight-club-aranda-camiseta");
     const vista = page.getByRole("dialog");
     await expect(vista.getByRole("heading", { name: "Rashguard Fight Club Aranda" })).toBeVisible();
+    await vista.getByRole("button", { name: "Detrás" }).click();
+    await expect(vista.locator(".vista__cara").nth(1)).toHaveAttribute("data-visible", "true");
     await vista.getByRole("button", { name: "Short Fight Club Aranda" }).click();
     await expect(page.getByRole("dialog").getByRole("heading", { name: "Short Fight Club Aranda" })).toBeVisible();
     await expect(page).toHaveURL(/\?prenda=fight-club-aranda-short$/);
+    // Sigue por detrás, y el foco en el botón para volver a la otra pieza
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Detrás" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Rashguard Fight Club Aranda" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page).toHaveURL(/\/colaboraciones$/);
@@ -107,5 +113,55 @@ test.describe("perchero de equipaciones", () => {
       return [...document.querySelectorAll(".colgada__zona")].filter((z) => z.getBoundingClientRect().bottom > fila.bottom + 1).length;
     });
     expect(cortadas).toBe(0);
+  });
+
+  test("solo se pide la que se puede pedir; de las demás, una así para tu equipo con el formulario preparado", async ({ page }) => {
+    await page.goto("/colaboraciones?prenda=infames-negro-camiseta");
+    const vista = page.getByRole("dialog");
+    await expect(vista.getByRole("link", { name: /Pídela/ })).toHaveCount(0);
+    await vista.getByRole("link", { name: "Quiero una así para mi equipo" }).click();
+    await expect(vista).toBeHidden();
+    await expect(page.locator("#hablemos")).toBeInViewport();
+    await expect(page.locator(".hablemos__mensaje")).toContainText("Nos gusta esta: Infames negro.");
+    // El título queda por debajo de la cabecera fija, no detrás
+    await expect.poll(() => page.locator("#hablemos").evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(64);
+    expect(await page.evaluate(() => document.documentElement.classList.contains("sin-scroll"))).toBe(false);
+  });
+
+  test("las flechas avanzan de equipación en equipación y los toques rápidos suman", async ({ page }) => {
+    await page.goto("/colaboraciones");
+    const cuenta = page.locator(".perchero__flechas p");
+    await expect(cuenta).toHaveText("1 de 5");
+    const siguiente = page.getByRole("button", { name: "Equipación siguiente" });
+    await siguiente.click();
+    await siguiente.click();
+    await expect(cuenta).not.toHaveText(/^[12] de 5$/);
+  });
+
+  test("con la vista abierta la página está quieta: ni una entrada de historial de más", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __h: number };
+      w.__h = 0;
+      const original = history.replaceState;
+      history.replaceState = function (...a) {
+        w.__h++;
+        return original.apply(this, a);
+      };
+    });
+    await page.goto("/colaboraciones?prenda=infames-negro-camiseta");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => (window as unknown as { __h: number }).__h)).toBeLessThan(8);
+  });
+
+  test("«atrás» cierra la prenda abierta en la portada sin salir de ella", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".colgada__zona").first().scrollIntoViewIfNeeded();
+    await page.locator(".colgada__zona").first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    expect(new URL(page.url()).pathname).toBe("/");
+    await expect(page.locator("#colaboraciones")).toBeAttached();
   });
 });

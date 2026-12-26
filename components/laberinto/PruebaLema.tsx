@@ -33,8 +33,9 @@ export function PruebaLema({ motor, reducido, alSuperar }: PropsPrueba) {
     }
     const tl = motor.gsap
       .timeline({ onComplete: alSuperar })
-      .fromTo(hueco.current, { yPercent: 120 }, { yPercent: 0, duration: DURACION.media, ease: CURVA.golpe })
-      .to({}, { duration: 0.45 });
+      .fromTo(hueco.current, { scale: 1.9, rotate: -5, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: DURACION.media, ease: CURVA.golpe })
+      .fromTo(frase.current, { y: 5 }, { y: 0, duration: 0.35, ease: "elastic.out(1, 0.35)", clearProps: "transform" }, 0.28)
+      .to({}, { duration: 0.35 });
     return () => {
       tl.kill();
     };
@@ -53,7 +54,7 @@ export function PruebaLema({ motor, reducido, alSuperar }: PropsPrueba) {
   };
 
   return (
-    <div className="prueba prueba--lema">
+    <div className="prueba prueba--lema" data-acierto={acierto || undefined}>
       <div className="prueba__cabeza">
         <h3 tabIndex={-1} data-foco-inicial className="prueba__titulo font-grito">
           Actitud
@@ -96,8 +97,9 @@ export function PruebaLema({ motor, reducido, alSuperar }: PropsPrueba) {
       </div>
 
       <p className="lema__pista" aria-live="polite">
-        {fallos.length === 1 ? "No es eso. Vuelve a pensarlo." : null}
-        {fallos.length >= 2 ? "Pista: ser tranquilo no es dejarse dominar." : null}
+        {acierto ? "Eso es." : null}
+        {!acierto && fallos.length === 1 ? "No es eso. Vuelve a pensarlo." : null}
+        {!acierto && fallos.length >= 2 ? "Pista: ser tranquilo no es dejarse dominar." : null}
       </p>
     </div>
   );

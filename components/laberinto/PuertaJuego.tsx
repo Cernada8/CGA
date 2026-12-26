@@ -46,6 +46,8 @@ export function PuertaJuego({ inicial = 0, alSuperar, alRevelar, alTerminar }: P
     ocupado.current = false;
     const el = escena.current;
     if (!el) return;
+    // Cada prueba empieza arriba: en pantallas bajas la anterior puede haber quedado desplazada
+    document.getElementById("puerta")?.scrollTo({ top: 0, behavior: "instant" });
     el.querySelector<HTMLElement>("[data-foco-inicial]")?.focus({ preventScroll: true });
     if (reducido) return;
     const tween = motor.gsap.fromTo(

@@ -107,12 +107,12 @@ test("404: página propia con código 404 y salida al inicio", async ({ page }) 
 test("las prendas salen ordenadas por familias, con atajos a cada una", async ({ page }) => {
   await page.goto("/");
   const nuevo = page.locator("section[aria-labelledby='lo-nuevo']");
-  await expect(nuevo.locator(".grupo-prendas__titulo")).toHaveText(["Camisetas y tirantes", "Sudaderas y chaquetas", "Mallas, shorts y tops"]);
+  await expect(nuevo.locator(".grupo-prendas__titulo")).toHaveText(["Camisetas y tirantes", "Sudaderas y chaquetas", "Mallas y tops"]);
   const agotado = page.locator("section[aria-labelledby='ya-no-hay']");
-  await expect(agotado.locator(".grupo-prendas__titulo")).toHaveText(["Camisetas y tirantes", "Sudaderas y chaquetas", "Gorras y gorros"]);
-  // Dentro de cada familia no se mezclan: todas las sudaderas juntas
-  const nombres = await agotado.locator("#ya-no-hay-sudaderas ~ ul .ficha__nombre").allTextContents();
-  expect(nombres.every((n) => /Sudadera|Chaqueta/.test(n))).toBe(true);
+  // Lo agotado va en una sola tira, más pequeño que lo que hay
+  await expect(agotado.locator(".grupo-prendas__titulo")).toHaveCount(0);
+  const alto = (z: typeof nuevo) => z.locator(".ficha img").first().evaluate((i) => i.getBoundingClientRect().height);
+  expect(await alto(agotado)).toBeLessThan(await alto(nuevo));
   await nuevo.getByRole("link", { name: "Sudaderas y chaquetas" }).click();
   await expect(page.locator("#lo-nuevo-sudaderas")).toBeInViewport();
 });

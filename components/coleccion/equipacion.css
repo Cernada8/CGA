@@ -12,78 +12,52 @@
   height: auto;
 }
 
-.equipacion__nombre {
-  margin-top: 0.35rem;
-  font-size: clamp(2.6rem, 9vw, 6rem);
-  font-weight: 900;
-  font-stretch: 78%;
-  line-height: 0.95;
-  text-wrap: balance;
-}
-
-/* Escena: móvil 2 × 2, escritorio en fila. --u = px por unidad de imagen, igual para todas las piezas */
+/* Escena: delante | detrás; rashguard encima del short, como se lleva puesto. --u: px por unidad de imagen */
 .equipacion__escena {
-  --hueco: 1rem;
-  --u: calc((min(100vw, 40rem) - 2rem - var(--hueco)) / 1350);
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1.25rem var(--hueco);
-  width: min(100%, 40rem);
-  margin: 1.75rem auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  justify-items: center;
+  align-content: start;
+  container-type: inline-size;
 }
-.equipacion__escena .pieza {
-  flex: none;
-  width: calc(var(--ancho-pieza) * var(--u));
+.equipacion__pieza {
+  width: auto;
 }
-/* Número de versión en hueco, detrás de las prendas, como en la lona de la campaña */
+.equipacion__pieza .pieza {
+  width: calc(var(--ancho-pieza) * (100cqw - 1rem) / 1350);
+}
+.equipacion__pieza .ampliable__pista {
+  top: auto;
+  right: -0.4rem;
+  bottom: -0.4rem;
+  width: 2rem;
+  height: 2rem;
+  background: none;
+}
+/* La versión, maciza y muy apagada, de fondo: se lee entera en el título y aquí solo da ambiente */
 .equipacion__version {
-  position: relative;
+  position: absolute;
   z-index: -1;
-  flex: 0 0 100%;
-  margin-bottom: -21%;
-  color: transparent;
-  font-size: min(48vw, 19rem);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--cga-acento) 16%, transparent);
+  font-size: 62cqw;
   font-weight: 900;
-  font-stretch: 70%;
-  letter-spacing: -0.02em;
+  font-stretch: 65%;
+  letter-spacing: -0.03em;
   line-height: 0.8;
-  text-align: center;
-  -webkit-text-stroke: clamp(3px, 0.9vw, 6px) var(--cga-acento);
+  pointer-events: none;
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
+  /* Que las dos prendas y el botón quepan en la primera pantalla */
   .equipacion__escena {
-    --hueco: 1.75rem;
-    /* Las cuatro vistas suman unas 2.440 unidades de ancho */
-    --u: calc((min(100vw, 80rem) - 3rem - 3 * var(--hueco)) / 2450);
-    flex-wrap: wrap;
-    width: 100%;
-  }
-  .equipacion__version {
-    margin-bottom: -9.5%;
-    font-size: min(27vw, 22rem);
-  }
-}
-
-.equipacion__pie {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 2.5rem;
-  text-align: center;
-}
-.equipacion__pie .prenda__pedir p {
-  text-align: center;
-}
-.equipacion__pie > .boton-pedir {
-  max-width: 24rem;
-}
-@media (min-width: 1024px) {
-  .equipacion__pie .prenda__pedir {
-    margin-top: 1.5rem;
+    align-self: start;
+    width: min(100%, max(21rem, calc((100svh - 9rem) * 0.86)));
+    margin-inline: auto;
   }
 }
 
@@ -106,7 +80,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.5rem;
+}
+.equipacion__otras > li {
+  display: grid;
+}
+.equipacion__otra {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
 }
 .equipacion__otra-fotos .pieza {
   width: calc(var(--ancho-pieza) / 700 * 100%);
@@ -137,15 +119,23 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  justify-content: center;
-  gap: 4%;
+  align-items: flex-start;
+  justify-content: space-between;
+  container-type: inline-size;
 }
+.anuncio-equipacion__fotos:active {
+  opacity: 0.8;
+}
+/* Tres piezas a la misma escala, de lado a lado */
 .anuncio-equipacion__fotos .pieza {
-  width: 48%;
+  width: calc(var(--ancho-pieza) * 100cqw / 1960);
+}
+.anuncio-equipacion__fotos .equipacion__version {
+  font-size: 44cqw;
 }
 @media (min-width: 1024px) {
   .anuncio-equipacion {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     gap: 4rem;
   }
 }

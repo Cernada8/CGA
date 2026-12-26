@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { INSTAGRAM_URL } from "@/lib/marca";
+import { Pie } from "@/components/secciones/Pie";
 import { Cabecera } from "./Cabecera";
 
 type Props = {
@@ -17,14 +18,15 @@ export function PaginaError({ codigo, titulo, texto, accion }: Props) {
       <Cabecera />
       <main
         id="contenido"
-        className="grano relative grid min-h-dvh place-items-center overflow-hidden px-4 py-24"
+        className="grano relative grid min-h-[max(26rem,80dvh)] place-items-center overflow-hidden px-4 py-24"
       >
         <span aria-hidden="true" className="pagina-error__codigo">
           {codigo}
         </span>
         <div className="relative max-w-xl text-center">
-          <p className="font-sello text-2xl text-acento">Error {codigo}</p>
-          <h1 className="mt-3 font-grito text-[clamp(3rem,12vw,6.5rem)] leading-[0.9]">
+          {/* El código ya va en grande detrás: aquí solo lo oye un lector de pantalla */}
+          <p className="sr-only">Error {codigo}</p>
+          <h1 className="font-grito text-[clamp(3rem,min(12vw,20svh),6.5rem)] leading-[1.05]">
             {titulo}
           </h1>
           <p className="mx-auto mt-6 max-w-md text-lg text-blanco/90 sm:text-xl">
@@ -60,6 +62,7 @@ export function PaginaError({ codigo, titulo, texto, accion }: Props) {
           </div>
         </div>
       </main>
+      <Pie />
     </>
   );
 }

@@ -3,10 +3,9 @@ import { AnimarTarjetas } from "@/components/animacion/AnimarTarjetas";
 import { AnuncioEquipacion } from "@/components/coleccion/AnuncioEquipacion";
 import { Cinta } from "@/components/ui/Cinta";
 import { FotoPrenda } from "@/components/ui/FotoPrenda";
-import { AtajosGrupos, clasesRejilla, TituloGrupo, filasJustificadas } from "@/components/ui/GruposPrendas";
+import { AtajosGrupos, TituloGrupo, filasJustificadas } from "@/components/ui/GruposPrendas";
 import { agrupar } from "@/lib/categorias";
 import type { Drop, Producto } from "@/lib/drops";
-import { INSTAGRAM_DM_URL } from "@/lib/marca";
 
 const NOMBRE_LINEA: Record<Producto["linea"], string | null> = {
   general: null,
@@ -27,14 +26,6 @@ export function DropActual({ drop, hayArchivo = true }: { drop: Drop | null; hay
           <p className="mt-12 text-lg text-gris">Ahora mismo no hay nada nuevo. Lo próximo se anuncia en Instagram.</p>
         )}
 
-        <p className="mt-14 max-w-xl text-lg">
-          ¿Te la quieres llevar?{" "}
-          <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline decoration-acento decoration-2 underline-offset-8 hover:text-acento">
-            Escríbenos por Instagram
-            <span className="sr-only"> (se abre en una pestaña nueva)</span>
-          </a>{" "}
-          con el modelo y la talla.
-        </p>
       </div>
     </section>
   );
@@ -54,10 +45,10 @@ function GruposNuevo({ productos }: { productos: Producto[] }) {
             <div key={grupo.id} className="grupo-prendas">
               {/* Familia: bloque con su título, sin ser otra región (los títulos se repiten en «Lo nuevo» y «Ya no hay») */}
               <TituloGrupo seccion="lo-nuevo" grupo={grupo} />
-              <ul className={clasesRejilla(grupo)}>
+              <ul className="grupo-prendas__rejilla">
                 {items.map((p) => (
                   <li key={p.id} id={p.slug} data-anim="tarjeta" className="scroll-mt-24" style={filas.get(p.id)}>
-                    <FichaProducto producto={p} apaisado={grupo.apaisado} />
+                    <FichaProducto producto={p} />
                   </li>
                 ))}
               </ul>
@@ -70,23 +61,23 @@ function GruposNuevo({ productos }: { productos: Producto[] }) {
   );
 }
 
-function FichaProducto({ producto, apaisado }: { producto: Producto; apaisado: boolean }) {
+function FichaProducto({ producto }: { producto: Producto }) {
   const imagen = producto.imagenes[0];
   const linea = NOMBRE_LINEA[producto.linea];
   return (
     <article className="ficha">
       <Link href={`/prenda/${producto.slug}`} tabIndex={-1} aria-hidden="true" className="ficha__foto-enlace ficha__foto">
         <div data-anim-escala>
-          <FotoPrenda imagen={imagen} alt={producto.nombre ?? "Prenda de CGA"} sizes={apaisado ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"} />
+          <FotoPrenda imagen={imagen} alt={producto.nombre ?? "Prenda de CGA"} sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 90vw" />
         </div>
       </Link>
-      <h4 className="ficha__nombre mt-4 text-lg font-bold leading-snug [font-stretch:85%] sm:text-xl">
+      <h4 className="ficha__nombre mt-3 text-lg leading-snug font-bold [font-stretch:90%]">
         <Link href={`/prenda/${producto.slug}`} className="ficha__enlace">
           {producto.nombre ?? <span className="pendiente">[NOMBRE PRENDA]</span>}
         </Link>
       </h4>
       {producto.gramajeG || linea ? (
-        <p className="mt-1 text-sm text-gris">{[producto.gramajeG ? `${producto.gramajeG} g` : null, linea].filter(Boolean).join(", ")}</p>
+        <p className="mt-1 text-sm text-gris">{[producto.gramajeG ? `${producto.gramajeG} g/m²` : null, linea].filter(Boolean).join(", ")}</p>
       ) : null}
       {producto.descripcion ? <p className="mt-2 text-base text-blanco/85">{producto.descripcion}</p> : null}
     </article>

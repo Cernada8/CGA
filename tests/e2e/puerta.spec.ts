@@ -58,7 +58,7 @@ async function superarGanas(page: Page) {
   await captura(page, "2-ganas");
   await boton.focus();
   await page.keyboard.down(" ");
-  await page.waitForTimeout(2600);
+  await page.waitForTimeout(3700);
   await page.keyboard.up(" ");
 }
 
@@ -209,6 +209,21 @@ test.describe("puerta de entrada", () => {
       await page.waitForTimeout(120);
     }
     await expect(page.getByRole("heading", { name: "Actitud", exact: true })).toBeVisible();
+    await ctx.close();
+  });
+
+  test("móvil tumbado: «Empezar» y cada prueba caben sin desplazarse, y el laberinto recibe el foco", async ({ browser }) => {
+    const { ctx, page } = await nueva(browser, { viewport: { width: 667, height: 375 }, hasTouch: true });
+    await page.goto("/");
+    const cabe = () => page.locator("#puerta").evaluate((p) => p.scrollHeight <= p.clientHeight + 1);
+    await expect(page.getByRole("button", { name: "Empezar" })).toBeInViewport({ ratio: 1 });
+    await expect.poll(cabe).toBe(true);
+    await page.getByRole("button", { name: "Empezar" }).click();
+    await expect(page.locator(".laberinto")).toBeFocused();
+    await expect.poll(cabe).toBe(true);
+    await resolverLaberinto(page);
+    await expect(page.locator(".agarre__boton")).toBeFocused();
+    await expect.poll(cabe).toBe(true);
     await ctx.close();
   });
 });

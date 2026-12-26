@@ -1,7 +1,7 @@
+import Image from "next/image";
 import { Archivo } from "@/components/secciones/Archivo";
 import { Colaboraciones } from "@/components/secciones/Colaboraciones";
 import { ComoConseguirlo } from "@/components/secciones/ComoConseguirlo";
-import { Costura } from "@/components/secciones/Costura";
 import { CuentaAtras } from "@/components/secciones/CuentaAtras";
 import { DropActual } from "@/components/secciones/DropActual";
 import { Embajadores } from "@/components/secciones/Embajadores";
@@ -70,27 +70,28 @@ export default async function Inicio() {
             <CuentaAtras drop={proximo} />
           </>
         ) : null}
-        {/* Colaboraciones justo después de lo nuevo: la prueba de lo que hacemos con academias, antes del archivo */}
+        {/* Primero cómo se pide; después, la prueba de lo que hacemos con academias y quién lo lleva puesto.
+            Lo agotado, al final: es memoria, no lo que se puede pedir */}
+        <ComoConseguirlo />
         <Colaboraciones />
+        <Embajadores />
+        <Historia />
         {/* «Ya no hay» solo aparece cuando de verdad hay algo agotado: una sección vacía resta, no suma */}
         {archivo.length > 0 ? <Archivo prendas={archivo} /> : null}
-        <Historia />
-        <Embajadores />
-        <ComoConseguirlo />
-        <Costura
-          src="/grafiti/abuso-papa.webp"
-          alt="Grafiti con las palabras «Abuso Papa» en letras blancas con contorno rojo"
-          width={1390}
-          height={980}
-          ancho="min(88vw, 680px)"
-          sizes="(max-width: 773px) 88vw, 680px"
-          arriba="bg-negro"
-          abajo="bg-negro"
-        />
+        <div className="border-t border-gris-oscuro px-4 py-12">
+          <Image
+            src="/grafiti/abuso-papa.webp"
+            alt="Grafiti con las palabras «Abuso Papa» en letras blancas con contorno rojo"
+            width={1390}
+            height={980}
+            sizes="260px"
+            className="mx-auto h-auto w-[min(60vw,260px)]"
+          />
+        </div>
         {/* Barra fija de móvil: dentro de <main> para que quede inert mientras la puerta está cerrada */}
         {aviso ? <AvisoDrop variante="barra" fechaIso={aviso.fecha} textoInicial={aviso.texto} /> : null}
       </main>
-      <Pie bordeSuperior={false} />
+      <Pie />
       <Puerta />
     </>
   );

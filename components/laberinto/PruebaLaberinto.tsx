@@ -306,6 +306,8 @@ export function PruebaLaberinto({ motor, reducido, alSuperar }: PropsPrueba) {
   // Teclado: flechas y WASD
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
+      // La barra espaciadora movería la página mientras se juega (en un botón sí tiene que pulsarlo)
+      if (e.key === " " && !(e.target as HTMLElement | null)?.closest("button, a")) e.preventDefault();
       const d = TECLAS[e.key];
       if (!d) return;
       const t = e.target as HTMLElement | null;
@@ -345,7 +347,7 @@ export function PruebaLaberinto({ motor, reducido, alSuperar }: PropsPrueba) {
   return (
     <div className="prueba prueba--laberinto">
       <div className="prueba__cabeza">
-        <h3 tabIndex={-1} data-foco-inicial className="prueba__titulo font-grito">
+        <h3 className="prueba__titulo font-grito">
           Constancia
         </h3>
         <p className="prueba__texto">
@@ -359,6 +361,8 @@ export function PruebaLaberinto({ motor, reducido, alSuperar }: PropsPrueba) {
         ref={marco}
         className="laberinto"
         role="application"
+        tabIndex={0}
+        data-foco-inicial
         aria-roledescription="laberinto"
         aria-label="Laberinto. Muévete con las flechas hasta la salida, en el borde derecho, abajo."
         data-semilla={lab.semilla}

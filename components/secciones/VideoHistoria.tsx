@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { useCapaConAtras } from "@/hooks/useCapaConAtras";
 
 // Portada del vídeo de la historia de CGA + reproductor en una ventana modal (<dialog> nativo:
 // foco atrapado, Esc para cerrar). El vídeo no descarga nada hasta que se pulsa (preload="none").
@@ -12,8 +13,11 @@ export function VideoHistoria() {
   const dialogo = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
+  const capa = useCapaConAtras(() => dialogo.current?.close());
+
   function abrir() {
     dialogo.current?.showModal();
+    capa.alAbrir();
     document.documentElement.classList.add("sin-scroll");
     void video.current?.play().catch(() => {});
   }
@@ -23,6 +27,7 @@ export function VideoHistoria() {
   }
 
   function alCerrar() {
+    capa.alCerrar();
     video.current?.pause();
     document.documentElement.classList.remove("sin-scroll");
   }
@@ -33,40 +38,27 @@ export function VideoHistoria() {
         type="button"
         onClick={abrir}
         aria-haspopup="dialog"
-        data-anim-revelar
-        className="video-portada group relative mx-auto block w-full max-w-[900px] overflow-hidden text-left"
+        className="video-portada group w-full text-left"
       >
-        <span className="relative block aspect-[4/5] sm:aspect-[16/10] lg:aspect-video">
-          {/* Relleno lateral: la misma foto, muy difuminada, para que la foto vertical no deje huecos */}
+        <span className="video-portada__marco">
           <Image
             src="/video/historia-portada.webp"
             alt=""
             fill
-            sizes="(min-width: 1024px) 900px, 100vw"
-            className="video-portada__relleno hidden object-cover sm:block"
+            sizes="(min-width: 768px) 38vw, 100vw"
+            data-anim-escala
+            className="object-cover"
           />
-          <span data-anim-escala className="video-portada__marco absolute inset-0 sm:inset-y-0 sm:right-auto sm:left-1/2 sm:aspect-[926/1232] sm:-translate-x-1/2">
-            <Image
-              src="/video/historia-portada.webp"
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 420px, (min-width: 640px) 360px, 100vw"
-              className="video-portada__foto object-cover"
-            />
-          </span>
         </span>
-        <span aria-hidden="true" className="video-portada__velo" />
-        <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 sm:gap-6 sm:p-8 lg:p-10">
+        <span className="video-portada__texto">
           <span aria-hidden="true" className="video-portada__play">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
             </svg>
           </span>
           <span className="block">
-            <span className="block font-grito text-[clamp(1.9rem,5vw,3.75rem)] leading-[0.95]">Caes. Te levantas. Sigues.</span>
-            <span className="mt-2 block text-base text-blanco/85">
-              Mira la historia de CGA <span className="text-gris">({DURACION})</span>
-            </span>
+            <span className="block text-[clamp(1.75rem,4vw,3.5rem)] leading-[0.95] font-black [font-stretch:80%]">Caes. Te levantas. Sigues.</span>
+            <span className="mt-2 block text-base text-blanco/85 sm:text-lg">Mira la historia de CGA ({DURACION}, con sonido)</span>
           </span>
         </span>
       </button>
@@ -78,7 +70,7 @@ export function VideoHistoria() {
         aria-label="Vídeo: la historia de CGA"
         className="video-modal"
       >
-        <div className="relative mx-auto w-[min(92vw,1100px)]">
+        <div className="relative mx-auto w-[min(92vw,1100px,calc(var(--alto-video)*16/9))]">
           <button
             type="button"
             onClick={cerrar}

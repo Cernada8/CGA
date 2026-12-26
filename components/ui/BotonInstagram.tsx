@@ -40,7 +40,7 @@ export function BotonInstagram({ texto = "Síguenos en Instagram", direccion = "
       </span>
       <span className="boton-ig__cara">
         <IconoInstagram />
-        {texto}
+        <span className="boton-ig__rotulo">{texto}</span>
         <span className="sr-only"> (se abre en una pestaña nueva)</span>
       </span>
     </a>

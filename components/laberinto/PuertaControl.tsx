@@ -62,6 +62,10 @@ export function PuertaControl() {
     html.dataset.puerta = "montada";
     const fondo = document.querySelectorAll<HTMLElement>(FONDO);
     fondo.forEach((el) => (el.inert = true));
+    // Con el dedo no se pinta el anillo de foco; al pulsar una tecla vuelve
+    const conTeclado = () => delete html.dataset.tactil;
+    if (matchMedia("(pointer: coarse)").matches) html.dataset.tactil = "";
+    window.addEventListener("keydown", conTeclado, { once: true });
     boton.current?.focus({ preventScroll: true });
     medir("puerta-vista", "puerta");
     superadas.current = pasoGuardado();
@@ -72,8 +76,15 @@ export function PuertaControl() {
     }
     // Precarga de las pruebas en cuanto el navegador esté libre: al pulsar «Empezar» ya están
     const ric = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
-    ric(() => void cargarJuego());
-    return () => fondo.forEach((el) => (el.inert = false));
+    ric(() => {
+      void cargarJuego();
+      void import("@/lib/gsap-cliente").then((m) => m.cargarMotor());
+    });
+    return () => {
+      window.removeEventListener("keydown", conTeclado);
+      delete html.dataset.tactil;
+      fondo.forEach((el) => (el.inert = false));
+    };
   }, []);
 
   function empezar() {
@@ -106,6 +117,7 @@ export function PuertaControl() {
     window.scrollTo(0, 0);
     html.classList.remove("con-puerta");
     delete html.dataset.puerta;
+    delete html.dataset.tactil;
     setDestino(null);
     medir("puerta-entra", "puerta");
     window.dispatchEvent(new Event(EVENTO_PUERTA_ABIERTA));
@@ -124,7 +136,7 @@ export function PuertaControl() {
 
   return (
     <>
-      <button ref={boton} type="button" className="boton-puerta mt-10" onClick={empezar}>
+      <button ref={boton} type="button" className="boton-puerta mt-8" onClick={empezar}>
         {paso > 0 ? "Seguir donde lo dejaste" : "Empezar"}
       </button>
       {destino

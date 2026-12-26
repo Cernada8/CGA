@@ -22,7 +22,7 @@
 @media (min-width: 1024px) {
   .perchero {
     --w: 460px;
-    --margen: max(1.5rem, calc((100% - var(--ancho-contenido, 80rem)) / 2 + 1.5rem));
+    --margen: max(1.5rem, calc((100% - var(--ancho-contenido, var(--container-7xl))) / 2 + 1.5rem));
   }
 }
 
@@ -67,7 +67,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
   cursor: grab;
   -webkit-overflow-scrolling: touch;
@@ -89,18 +89,19 @@
 .colgada {
   position: relative;
   flex: 0 0 var(--w);
-  scroll-snap-align: center;
   /* La caja entera no recibe el ratón (se solapa con las vecinas): solo .colgada__zona */
   pointer-events: none;
 }
 /* La caja de cada prenda es más ancha que la prenda (bordes transparentes): la primera y la última se meten
    en el margen para que la ropa, y no la caja, quede alineada con el texto. Sin huecos vacíos a los lados. */
+/* El «imán» para en cada equipación, por la ropa (no por la caja transparente) y alineada con el texto */
+.colgada:first-child,
+.colgada[data-inicio-equipo] {
+  scroll-snap-align: start;
+  scroll-margin-left: calc(var(--w) * var(--ropa-izquierda, 0.2) * -1);
+}
 .colgada:first-child {
   margin-left: calc(var(--w) * var(--ropa-izquierda, 0.2) * -1);
-}
-/* Si la primera lleva etiqueta (cuelga hacia la izquierda), se le deja su sitio para que no se corte */
-.colgada:first-child[data-con-etiqueta] {
-  margin-left: calc(var(--w) * -0.04);
 }
 /* Al final no vale un margen negativo (el scroll llega hasta el borde de la caja): la última caja se estrecha y
    se recorta solo su franja transparente de la derecha, sin tocar la prenda ni el balanceo vertical */
@@ -114,8 +115,7 @@
 }
 /* Cada equipación (rashguard + short) cuelga junta; entre una y otra queda un hueco en la barra */
 .colgada + .colgada[data-inicio-equipo] {
-  /* El hueco deja sitio a la etiqueta del conjunto, que cuelga hacia la izquierda */
-  margin-left: calc(var(--w) * -0.5 + var(--w) * 0.26);
+  margin-left: calc(var(--w) * -0.5 + var(--w) * 0.2);
 }
 .colgada:has(.colgada__zona:hover),
 .colgada:focus-within {
@@ -150,13 +150,14 @@
 .colgada__boton:focus {
   outline: none;
 }
-.colgada__boton:focus-visible {
+.colgada__boton:focus-visible .colgada__zona {
   outline: 3px solid var(--cga-acento);
-  outline-offset: -8%;
+  outline-offset: 2px;
+  border-radius: 0.75rem;
 }
 /* Vuelta de la vista abierta con el dedo: el foco vuelve a la prenda, pero sin recuadro ni levantarla
    (Safari en iPhone marca como «visible» el foco que devuelve el diálogo) */
-.colgada__boton[data-sin-anillo]:focus-visible {
+.colgada__boton[data-sin-anillo]:focus-visible .colgada__zona {
   outline: none;
 }
 
@@ -174,7 +175,6 @@
 }
 .colgada__balanceo {
   animation: balanceo var(--balanceo-duracion, 4.6s) cubic-bezier(0.37, 0, 0.63, 1) var(--balanceo-desfase, 0s) infinite alternate;
-  transition: translate var(--mov-media) var(--mov-entrada);
   will-change: rotate;
 }
 /* Fuera de la pantalla no se mueve nada (batería y fluidez del resto) */
@@ -192,15 +192,6 @@
     rotate: 1.5deg;
   }
 }
-@media (hover: hover) {
-  .colgada__boton:has(.colgada__zona:hover) .colgada__balanceo {
-    translate: 0 -8px;
-  }
-}
-.colgada__boton:focus-visible:not([data-sin-anillo]) .colgada__balanceo {
-  translate: 0 -8px;
-}
-
 .colgada__imagen {
   position: absolute;
 }
@@ -222,83 +213,57 @@
   pointer-events: none;
 }
 
-/* Etiqueta de tienda colgando del cuello de la percha, hacia la izquierda */
-.colgada__etiqueta {
-  position: absolute;
-  right: 50%;
-  top: calc(100% * 330 / 1800);
-  width: calc(var(--w) * 0.1);
-  transform-origin: 100% 0;
-  rotate: 24deg;
-  pointer-events: none;
-}
-.colgada__hilo {
-  display: block;
-  width: 100%;
-  height: 1.5px;
-  background: var(--cga-gris);
-}
-.colgada__carton {
-  position: absolute;
-  top: -2px;
-  right: calc(100% - 4px);
-  transform-origin: calc(100% - 4px) 50%;
-  rotate: -58deg;
-  padding: 0.35em 1.25em 0.35em 0.7em;
-  border-radius: 6px 3px 3px 6px;
-  background: var(--cga-blanco);
-  color: var(--cga-negro);
-  font-size: clamp(0.62rem, 1.6vw, 0.75rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.7);
-}
-/* Agujero del hilo */
-.colgada__carton::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0.45em;
-  width: 0.4em;
-  height: 0.4em;
-  border-radius: 50%;
-  background: var(--cga-negro);
-  translate: 0 -50%;
+/* Nombre de la equipación, debajo de su primera pieza y alineado con la ropa */
+.colgada__pie {
+  position: relative;
+  width: max-content;
+  margin-top: 0.75rem;
+  padding-left: calc(var(--w) * var(--ropa-izquierda, 0.2));
+  font-size: 1.0625rem;
+  line-height: 1.35;
 }
 
 .perchero__flechas {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-weight: 700;
 }
-@media (min-width: 768px) {
-  .perchero__flechas {
-    display: flex;
-    justify-content: center;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-  }
-  .perchero__flechas button {
-    display: grid;
-    width: 3rem;
-    height: 3rem;
-    place-items: center;
-    border: 1px solid var(--cga-gris-oscuro);
-    border-radius: 999px;
-    color: var(--cga-blanco);
-    transition:
-      border-color var(--mov-rapida) var(--mov-transicion),
-      color var(--mov-rapida) var(--mov-transicion);
-  }
+.perchero__flechas p {
+  min-width: 4.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.perchero__flechas button {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 2px solid var(--cga-borde);
+  border-radius: 999px;
+  color: var(--cga-blanco);
+}
+@media (hover: hover) {
   .perchero__flechas button:hover:not(:disabled) {
     border-color: var(--cga-acento);
   }
-  /* Desactivada: atenuada con color, no con opacidad (el botón sigue «presente» para quien lo busca) */
-  .perchero__flechas button:disabled {
-    color: var(--cga-gris-oscuro);
-    cursor: default;
-  }
+}
+/* Desactivada: atenuada con color, no con opacidad (el botón sigue «presente» para quien lo busca) */
+.perchero__flechas button:disabled {
+  border-color: var(--cga-gris-oscuro);
+  color: var(--cga-borde);
+  cursor: default;
+}
+/* Cómo moverse con el teclado: solo se ve al llegar con él */
+.perchero__ayuda {
+  margin-top: 0.75rem;
+  text-align: center;
+  opacity: 0;
+}
+.perchero:has(.colgada__boton:focus-visible:not([data-sin-anillo])) .perchero__ayuda {
+  opacity: 1;
 }
 
 /* ---------- Vista ampliada ---------- */
@@ -353,7 +318,7 @@
   width: 3rem;
   height: 3rem;
   place-items: center;
-  border: 1px solid var(--cga-gris-oscuro);
+  border: 1px solid var(--cga-borde);
   border-radius: 999px;
   background: rgb(22 22 22 / 0.85);
   color: var(--cga-blanco);
@@ -428,15 +393,17 @@
   translate: -50% 0;
 }
 .vista__antetitulo {
-  font-family: var(--font-pirata), serif;
-  font-size: 1.15rem;
-  color: var(--cga-acento);
+  font-weight: 700;
+  color: rgb(244 244 241 / 0.8);
+}
+.vista__antetitulo[data-disponible] {
+  color: #f2b705;
 }
 .vista__nombre {
-  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  font-size: clamp(1.6rem, 6vw, 2.25rem);
   font-weight: 900;
   font-stretch: 80%;
-  line-height: 0.95;
+  line-height: 1;
 }
 /* Mientras se prepara la entrada (imagen decodificándose) no se pinta nada a medias */
 .vista[data-preparando] :is(.vista__lienzo, .vista__info),
@@ -464,9 +431,6 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
-.vista__pareja button:hover {
-  color: var(--cga-acento);
-}
 .vista__descripcion {
   margin-top: 0.6rem;
   max-width: 60ch;
@@ -480,7 +444,7 @@
   display: inline-flex;
   margin-top: 1rem;
   padding: 3px;
-  border: 1px solid var(--cga-gris-oscuro);
+  border: 1px solid var(--cga-borde);
   border-radius: 999px;
 }
 .vista__caras-selector button {
@@ -498,61 +462,117 @@
   background: var(--cga-blanco);
   color: var(--cga-negro);
 }
-.vista__cta {
+.vista__acciones {
+  display: grid;
+  gap: 0.6rem;
   margin-top: 1rem;
 }
-.vista__nota {
-  margin-top: 0.5rem;
-  text-align: center;
-  font-size: 0.9rem;
-  color: rgb(244 244 241 / 0.75);
+.vista__acciones > * {
+  min-height: 3rem;
 }
-@media (min-width: 1024px) {
+.vista__estado {
+  text-align: center;
+  font-size: 0.9375rem;
+  color: rgb(244 244 241 / 0.85);
+}
+.vista__estado:empty {
+  display: none;
+}
+/* Otra equipación, a los lados de la prenda */
+.vista__pasar {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--cga-borde);
+  border-radius: 999px;
+  background: rgb(10 10 10 / 0.7);
+  translate: 0 -50%;
+}
+.vista__pasar--anterior {
+  left: 0.6rem;
+}
+.vista__pasar--siguiente {
+  right: 0.6rem;
+}
+.vista__escena {
+  position: relative;
+}
+.vista__prenda {
+  cursor: zoom-in;
+}
+/* Pantallas anchas y móviles tumbados: la prenda a la izquierda y el panel a la derecha, sin robarle alto */
+@media (min-width: 900px), (max-height: 560px) and (min-width: 520px) {
+  .vista__contenido {
+    flex-direction: row;
+    max-width: 90rem;
+    margin-inline: auto;
+  }
   .vista__escena {
-    padding: 4rem 2rem 1.5rem;
+    padding: 2rem 4rem;
   }
   .vista__info {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 2.5rem;
-    align-items: end;
-    width: min(56rem, calc(100% - 4rem));
-    margin: 0 auto 2rem;
-    padding: 1.5rem 1.75rem;
-    border: 1px solid var(--cga-gris-oscuro);
-    border-radius: 1.25rem;
-    background: rgb(22 22 22 / 0.9);
+    display: flex;
+    width: clamp(17rem, 34vw, 27rem);
+    max-height: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 1.75rem 1.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--cga-gris-oscuro);
+    border-radius: 0;
+  }
+  .vista__caras-selector {
+    align-self: start;
   }
   .vista__asa {
     display: none;
   }
-  .vista__info > :is(.vista__antetitulo, h2, .vista__pareja, .vista__descripcion, .vista__tallas) {
-    grid-column: 1;
+}
+@media (max-height: 560px) and (min-width: 520px) {
+  .vista__info {
+    width: clamp(17rem, 40vw, 24rem);
+    justify-content: flex-start;
+    padding: 0.75rem 1.25rem;
   }
-  .vista__caras-selector {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
+  .vista__antetitulo,
+  .vista__nombre {
+    padding-right: 3.25rem;
+  }
+  .vista__nombre {
+    font-size: 1.35rem;
+  }
+  .vista__caras-selector,
+  .vista__acciones {
+    margin-top: 0.5rem;
+  }
+  .vista__pareja {
     margin-top: 0;
   }
-  .vista__cta {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    align-self: end;
+}
+/* Móviles pequeños: panel más apretado para que quepan las acciones */
+@media (max-width: 519.98px) and (max-height: 700px) {
+  .vista__info {
+    max-height: 56dvh;
+    padding-top: 1rem;
   }
-  .vista__nota {
-    grid-column: 2;
-    text-align: right;
+  .vista__pareja {
+    margin-top: 0;
+  }
+  .vista__caras-selector,
+  .vista__acciones {
+    margin-top: 0.6rem;
+  }
+  .vista__escena {
+    padding-block: 1rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .colgada__balanceo {
     animation: none;
-    transition: none;
-  }
-  .colgada__boton:has(.colgada__zona:hover) .colgada__balanceo,
-  .colgada__boton:focus-visible .colgada__balanceo {
-    translate: none;
   }
 }

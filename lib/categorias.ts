@@ -21,7 +21,7 @@ export const GRUPOS: Grupo[] = [
     categorias: ["camiseta", "camiseta tecnica", "rashguard", "rash", "tirantes"],
   },
   { id: "sudaderas", nombre: "Sudaderas y chaquetas", apaisado: true, categorias: ["sudadera", "chaqueta"] },
-  { id: "mallas-y-tops", nombre: "Mallas, shorts y tops", apaisado: false, categorias: ["mallas", "shorts", "short", "top"] },
+  { id: "mallas-y-tops", nombre: "Mallas y tops", apaisado: false, categorias: ["mallas", "shorts", "short", "top"] },
   { id: "gorras", nombre: "Gorras y gorros", apaisado: false, categorias: ["gorras", "gorra", "gorro"] },
 ];
 

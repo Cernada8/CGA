@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import { forwardRef, useRef } from "react";
 import { cargarMotor } from "@/lib/gsap-cliente";
 import { ALTO_IMAGEN, ANCHO_IMAGEN, SIZES_VISTA, type CaraPrenda, type PrendaColeccion, type TipoPercha } from "@/lib/coleccion";
+import type { Equipacion } from "@/lib/equipaciones";
 import { ALTO_CAJA, INICIO_IMAGEN, PerchaDelante, PerchaDetras } from "./Percha";
 
 /** Altura (en px de la imagen) a la que cada percha agarra la prenda. */
@@ -63,8 +64,9 @@ type Props = {
   activa: boolean;
   oculta: boolean;
   prioridad: boolean;
-  /** Primera pieza de su equipación: deja aire con la anterior y lleva la etiqueta del conjunto */
+  /** Primera pieza de su equipación: deja aire con la anterior y lleva debajo el nombre del conjunto */
   inicioEquipo: boolean;
+  equipacion: Equipacion | null;
   /** conTeclado: se ha abierto con Enter/Espacio (el foco se ve al volver) o con el dedo/ratón (no) */
   onAbrir: (conTeclado: boolean) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
@@ -72,7 +74,7 @@ type Props = {
 
 /** Una prenda en su percha. Es un botón: se abre con clic, Enter o Espacio. */
 export const PrendaColgada = forwardRef<HTMLButtonElement, Props>(function PrendaColgada(
-  { prenda, indice, activa, oculta, prioridad, inicioEquipo, onAbrir, onKeyDown },
+  { prenda, indice, activa, oculta, prioridad, inicioEquipo, equipacion, onAbrir, onKeyDown },
   ref,
 ) {
   const nombre = prenda.nombre ?? "Prenda sin nombre todavía";
@@ -111,7 +113,6 @@ export const PrendaColgada = forwardRef<HTMLButtonElement, Props>(function Prend
     <li
       className="colgada"
       style={{ ...ritmo(indice), ...bordes(prenda) }}
-      data-con-etiqueta={prenda.etiqueta && inicioEquipo ? "" : undefined}
       data-slug={prenda.slug}
       data-inicio-equipo={inicioEquipo && indice > 0 ? "" : undefined}
     >
@@ -119,8 +120,7 @@ export const PrendaColgada = forwardRef<HTMLButtonElement, Props>(function Prend
         ref={ref}
         type="button"
         className="colgada__boton"
-        // La etiqueta que se ve («Equipación completa») también va en el nombre accesible (WCAG 2.5.3)
-        aria-label={`${nombre}.${prenda.etiqueta && inicioEquipo ? ` ${prenda.etiqueta}.` : ""} Ver de cerca, por delante y por detrás`}
+        aria-label={`${nombre}. Ver de cerca, por delante y por detrás`}
         aria-haspopup="dialog"
         tabIndex={activa ? 0 : -1}
         // detail === 0: activado con teclado (Enter/Espacio), no con un toque o un clic
@@ -152,15 +152,16 @@ export const PrendaColgada = forwardRef<HTMLButtonElement, Props>(function Prend
               onTouchStart={precargarGrande}
               onFocus={precargarGrande}
             />
-            {prenda.etiqueta && inicioEquipo ? (
-              <span className="colgada__etiqueta" aria-hidden="true">
-                <span className="colgada__hilo" />
-                <span className="colgada__carton">{prenda.etiqueta}</span>
-              </span>
-            ) : null}
           </span>
         </span>
       </button>
+      {/* Qué equipación es y si se puede pedir: a la vista, sin tener que abrirla */}
+      {inicioEquipo && equipacion ? (
+        <p className="colgada__pie">
+          <span className="block font-bold">{equipacion.nombre}</span>
+          {equipacion.disponible ? <span className="block text-sm font-bold text-[#f2b705]">Ya disponible</span> : <span className="block text-sm text-blanco/75">Hecha para su equipo</span>}
+        </p>
+      ) : null}
     </li>
   );
 });

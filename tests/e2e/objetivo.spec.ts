@@ -31,12 +31,12 @@ test.describe("páginas de equipación", () => {
     await expect(page.locator("html")).not.toHaveClass(/con-puerta/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/S23 Machine\s+2\.0/);
     await expect(page.locator(".equipacion__escena img")).toHaveCount(4);
-    const pedir = page.getByRole("main").getByRole("link", { name: /Escríbenos por Instagram/ });
+    const pedir = page.getByRole("main").getByRole("link", { name: /Pide la S23 Machine 2\.0/ });
     await expect(pedir).toHaveAttribute("href", /ig\.me/);
     await pedir.click();
-    await expect(page.getByText("Mensaje copiado.")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Mensaje copiado." })).toBeAttached();
     await page.bringToFront();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Hola, quiero esta: equipación S23 Machine 2.0. Mi talla: ");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Hola, quiero la equipación S23 Machine 2.0. Talla de rashguard y de short: ");
     await ctx.close();
   });
 
@@ -77,13 +77,16 @@ test("una prenda agotada enseña lo que sí hay, con las fotos enteras", async (
 test("colaboraciones: el mensaje se redacta solo y sale por correo sin guardar nada", async ({ page }) => {
   await page.goto("/colaboraciones");
   const zona = page.locator("section[aria-labelledby=hablemos]");
+  // Nada viene marcado: no se da por hecho quién escribe
+  await expect(zona.getByRole("radio", { checked: true })).toHaveCount(0);
   await zona.getByRole("radio", { name: "Un equipo" }).check();
   await zona.getByRole("checkbox", { name: "Equipación completa" }).check();
-  await zona.getByLabel("Cómo os llamáis").fill("Equipo & Cía");
+  await zona.getByLabel("Cómo os llamáis").fill("Equipo & Cía.");
+  await zona.getByLabel("Para cuándo").fill("marzo");
   await zona.getByLabel(/Algo más/).fill("Somos veinte.");
-  await expect(zona.locator(".hablemos__mensaje")).toHaveText("Hola, somos un equipo: Equipo & Cía.\nNos interesa: equipación completa.\nSomos veinte.");
+  await expect(zona.locator(".hablemos__mensaje")).toHaveText("Hola, somos un equipo: Equipo & Cía.\nNos interesa: equipación completa.\nLo queremos para: marzo.\nSomos veinte.");
   const correo = new URL((await zona.getByRole("link", { name: "Enviar por email" }).getAttribute("href"))!);
-  expect(correo.searchParams.get("subject")).toBe("Colaboración: Equipo & Cía");
+  expect(correo.searchParams.get("subject")).toBe("Colaboración: Equipo & Cía.");
   expect(correo.searchParams.get("body")).toContain("Nos interesa: equipación completa.");
   expect(await graves(page)).toEqual([]);
 });

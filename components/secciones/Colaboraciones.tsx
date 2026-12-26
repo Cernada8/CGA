@@ -13,7 +13,7 @@ export function Colaboraciones() {
   return (
     <section aria-labelledby="colaboraciones" className="grano relative overflow-x-clip border-t border-gris-oscuro bg-negro">
       <div className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 lg:pt-32">
-        <Cinta id="colaboraciones" entradilla="Equipaciones que hemos hecho con academias. Toca una para verla por delante y por detrás.">
+        <Cinta id="colaboraciones" entradilla="Equipaciones hechas con academias y luchadores. Elige una para verla por delante y por detrás.">
           Colaboraciones
         </Cinta>
       </div>

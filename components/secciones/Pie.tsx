@@ -1,36 +1,43 @@
-import Link from "next/link";
 import { MarcaTexto } from "@/components/ui/Logo";
 import { EMAIL_CONTACTO, INSTAGRAM_URL, INSTAGRAM_USUARIO } from "@/lib/marca";
+import { SECCIONES } from "@/lib/secciones";
 
 export function Pie({ bordeSuperior = true }: { bordeSuperior?: boolean }) {
   return (
     <footer className={`${bordeSuperior ? "border-t border-gris-oscuro" : ""}`}>
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
-        <div className="flex items-center gap-5">
+      <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-8 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex items-start gap-5">
           <MarcaTexto variante="vertical" ancho={64} className="text-blanco" />
-          <p className="font-sello text-2xl leading-tight">Siempre humildes, nunca sumisos.</p>
+          <p className="font-sello text-2xl leading-tight">
+            Siempre humildes,
+            <br />
+            nunca sumisos.
+          </p>
         </div>
-        <ul className="space-y-0.5 text-base">
-          <li>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 underline-offset-4 hover:text-acento hover:underline">
-              Instagram: @{INSTAGRAM_USUARIO}
-              <span className="sr-only"> (se abre en una pestaña nueva)</span>
-            </a>
-          </li>
-          <li>
-            <a href={`mailto:${EMAIL_CONTACTO}`} className="inline-block py-1.5 underline-offset-4 hover:text-acento hover:underline">
-              {EMAIL_CONTACTO}
-            </a>
-          </li>
-          <li>
-            <Link href="/colaboraciones" className="inline-block py-1.5 underline-offset-4 hover:text-acento hover:underline">
-              Colaboraciones
-            </Link>
-          </li>
-        </ul>
-        <div className="space-y-2 text-sm text-gris md:text-right">
-          <p>Hecho con Patch4Gi.</p>
-          <p>© {new Date().getFullYear()} CGA Training Hard</p>
+        <nav aria-label="Toda la web">
+          <ul className="pie-enlaces grid grid-cols-2 gap-x-6">
+            {SECCIONES.map((s) => (
+              <li key={s.id}>
+                {/* Colaboraciones, siempre a su página: es la entrada de academias y marcas */}
+                <a href={s.id === "colaboraciones" ? "/colaboraciones" : `/#${s.id}`}>{s.nombre}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <ul className="pie-enlaces">
+            <li>
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                @{INSTAGRAM_USUARIO}
+                <span className="sr-only"> en Instagram (se abre en una pestaña nueva)</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a>
+            </li>
+          </ul>
+          <p className="mt-4 text-sm text-gris">Ropa fabricada con Patch4Gi.</p>
+          <p className="mt-1 text-sm text-gris">© {new Date().getFullYear()} CGA Training Hard</p>
         </div>
       </div>
     </footer>

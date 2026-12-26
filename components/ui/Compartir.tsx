@@ -23,11 +23,17 @@ export function Compartir({ titulo, ruta }: { titulo: string; ruta: string }) {
   }
 
   return (
-    <button type="button" className="compartir" onClick={compartir}>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-        <path d="M12 15V4M7.5 8L12 3.5 16.5 8M5 13v6.5h14V13" />
-      </svg>
-      <span role="status">{copiado ? "Enlace copiado" : "Compartir"}</span>
-    </button>
+    <>
+      <button type="button" className="compartir" onClick={compartir}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+          <path d="M12 15V4M7.5 8L12 3.5 16.5 8M5 13v6.5h14V13" />
+        </svg>
+        {copiado ? "Enlace copiado" : "Compartir"}
+      </button>
+      {/* El aviso va fuera del botón: si no, el lector de pantalla se queda sin el nombre del botón */}
+      <span role="status" className="sr-only">
+        {copiado ? "Enlace copiado" : null}
+      </span>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Insignia } from "@/components/ui/Logo";
 import { generar } from "@/lib/laberinto";
+import { EQUIPACION_DESTACADA } from "@/lib/equipaciones";
 import { INSTAGRAM_URL } from "@/lib/marca";
 import { PuertaControl } from "./PuertaControl";
 
@@ -61,10 +62,13 @@ export function Puerta() {
             <h2 id="puerta-titulo" className="puerta__titulo font-grito">
               No entra cualquiera.
             </h2>
-            <p className="mt-8 max-w-md text-lg text-blanco/90 sm:text-xl lg:mt-12">
-              Tres pruebas: Constancia, Ganas y Actitud. Si de verdad te interesa, pasa.
-            </p>
-            <PuertaControl />
+            <div className="puerta__entrada">
+              <p className="max-w-md text-lg text-blanco/90 sm:text-xl">
+                CGA es ropa de jiu-jitsu y de calle. Para verla hay tres pruebas: Constancia, Ganas y Actitud. Se tarda alrededor de un minuto.
+              </p>
+              {EQUIPACION_DESTACADA ? <p className="mt-3 max-w-md text-blanco/75">Dentro: la {EQUIPACION_DESTACADA.nombre}, ya disponible.</p> : null}
+              <PuertaControl />
+            </div>
           </div>
           <div id="puerta-juego" className="puerta__juego" />
         </div>

@@ -67,7 +67,7 @@ export const PRENDAS_NUEVAS = aProductos(
     },
     {
       slug: "sudadera-negra",
-      nombre: "Sudadera negra",
+      nombre: "Sudadera negra Gorila",
       categoria: "Sudadera",
       alt: "Sudadera negra con capucha: «CGA» por delante y el gorila de CGA a la espalda",
     },
@@ -103,7 +103,7 @@ export const PRENDAS_NUEVAS = aProductos(
     },
     {
       slug: "mallas-blanco-negro",
-      nombre: "Mallas largas blanco y negro",
+      nombre: "Mallas largas, en blanco o en negro",
       categoria: "Mallas",
       alt: "Mallas largas en blanco y en negro con el estampado del gorila",
     },
@@ -141,9 +141,9 @@ export const PRENDAS_AGOTADAS = aProductos(
     },
     {
       slug: "gorras",
-      nombre: "Gorras y gorro",
+      nombre: "Gorras y gorros",
       categoria: "Gorras",
-      alt: "Gorras negras y un gorro rojo de CGA sobre el césped de un gimnasio",
+      alt: "Cuatro gorras negras y dos gorros de CGA, uno negro y otro rojo, sobre el césped de un gimnasio",
     },
     {
       slug: "tecnica-gorila-camuflaje",

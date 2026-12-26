@@ -2,11 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ALTO_IMAGEN, ANCHO_IMAGEN, SIZES_VISTA, type CaraPrenda, type PrendaColeccion } from "@/lib/coleccion";
 import { cargarMotor } from "@/lib/gsap-cliente";
+import type { Equipacion } from "@/lib/equipaciones";
 import { INSTAGRAM_DM_URL } from "@/lib/marca";
+import { mensajeEquipacion } from "@/lib/mensajes";
+import { Lupa } from "@/components/ui/Lupa";
+import { useCopiar } from "@/components/ui/PedirPorInstagram";
 import { CURVA, DURACION } from "@/lib/motion";
+
+export type Sigue = { cara: "delante" | "detras"; boton: "anterior" | "siguiente" | "pareja" };
 
 type Props = {
   prenda: PrendaColeccion;
@@ -14,13 +21,20 @@ type Props = {
   origen: (() => HTMLElement | null) | null;
   onOcultarOrigen: (oculto: boolean) => void;
   onCerrada: () => void;
+  /** Se cierra porque se navega a otro sitio: el historial lo mueve el enlace */
+  onIrse: () => void;
   /** Se llega desde la otra pieza de la equipación: sin viaje desde la percha, solo cambia la prenda */
   cambio: boolean;
   /** Abierta con el teclado: el foco va al botón de cerrar (visible). Con el dedo, a la vista entera (sin recuadros) */
   conTeclado: boolean;
   /** La otra pieza de la misma equipación (rashguard ↔ short) */
   pareja: PrendaColeccion | null;
-  onVerPieza: (slug: string) => void;
+  equipacion: Equipacion | null;
+  /** La misma pieza en la equipación de antes y en la de después */
+  vecinas: { anterior: PrendaColeccion | null; siguiente: PrendaColeccion | null };
+  onVerPieza: (slug: string, sigue: Sigue) => void;
+  /** Al pasar de una prenda a otra se sigue viendo el mismo lado y el foco se queda en el mismo botón */
+  sigue?: Sigue;
   /** Le da al perchero la forma de cerrar animando (para el botón «atrás» del navegador) */
   registrarCierre: (cerrar: () => void) => void;
 };
@@ -36,7 +50,8 @@ const reducido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  * Animación compartida hecha a mano (FLIP con GSAP): la imagen sale del rectángulo de la percha y crece
  * hasta su sitio; al cerrar hace el camino inverso. Solo se anima transform y opacity.
  */
-export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVerPieza, onOcultarOrigen, onCerrada, registrarCierre }: Props) {
+export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, equipacion, vecinas, onVerPieza, sigue, onOcultarOrigen, onCerrada, onIrse, registrarCierre }: Props) {
+  const router = useRouter();
   const dialogo = useRef<HTMLDialogElement>(null);
   const lienzo = useRef<HTMLDivElement>(null);
   const caras = useRef<HTMLDivElement>(null);
@@ -44,8 +59,12 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
   const fondo = useRef<HTMLDivElement>(null);
   const info = useRef<HTMLDivElement>(null);
   const cerrando = useRef(false);
-  const [cara, setCara] = useState<"delante" | "detras">("delante");
+  const [cara, setCara] = useState<"delante" | "detras">(sigue?.cara ?? "delante");
   const [girando, setGirando] = useState(false);
+  /** Lo que se ha pulsado: el botón cambia al momento, la prenda cuando termina de girar */
+  const [pedida, setPedida] = useState<"delante" | "detras">(sigue?.cara ?? "delante");
+  const [ampliada, setAmpliada] = useState(false);
+  const { estado, copiar } = useCopiar();
 
   const [x0, y0, x1, y1] = prenda.caja;
   const idTitulo = `vista-${prenda.slug}`;
@@ -65,16 +84,23 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
     const d = dialogo.current;
     if (!d) return;
     d.showModal();
-    if (!conTeclado) d.focus({ preventScroll: true });
+    const mismo = sigue ? d.querySelector<HTMLElement>(`[data-paso="${sigue.boton}"]`) : null;
+    if (mismo) mismo.focus({ preventScroll: true });
+    else if (!conTeclado) d.focus({ preventScroll: true });
     document.documentElement.classList.add("sin-scroll");
     let cancelado = false;
     const img = lienzo.current?.querySelector("img");
+    // Mientras llega la imagen grande se ve la misma del perchero: la prenda sale de la percha al momento
+    const pequena = origen?.()?.querySelector("img")?.currentSrc;
+    const primera = lienzo.current?.querySelector<HTMLElement>(".vista__cara");
+    if (pequena && primera) primera.style.background = `url("${pequena}") center / 100% 100% no-repeat`;
+    void img?.decode().then(() => primera?.style.removeProperty("background")).catch(() => {});
     (async () => {
       const { gsap } = await cargarMotor();
       // La imagen grande tiene que estar lista antes de salir de la percha (si no, viajaría vacía)
       // (al cambiar de pieza el fondo ya está puesto, así que se puede esperar algo más)
       // (normalmente ya está precargada al acercar el dedo o el ratón; si no, se espera un poco más antes de salir)
-      await Promise.race([img?.decode().catch(() => {}), new Promise((r) => setTimeout(r, cambio ? 1500 : 1000))]);
+      await Promise.race([img?.decode().catch(() => {}), new Promise((r) => setTimeout(r, pequena ? 60 : 1000))]);
       if (cancelado) return;
       gsap.set(lienzo.current, { transformOrigin: "0 0" });
       // A partir de aquí GSAP pone cada estado inicial: ya se puede quitar el «oculto mientras carga» del CSS
@@ -117,22 +143,22 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
 
   /** Cierre: la prenda vuelve a su percha (o se funde si no hay percha a la vista o con movimiento reducido) */
   const cerrar = useCallback(
-    async (deslizando = false) => {
+    async () => {
       if (cerrando.current) return;
       cerrando.current = true;
       const { gsap } = await cargarMotor();
-      const hacia = !reducido() && !deslizando ? desdeOrigen() : null;
+      const hacia = reducido() ? null : desdeOrigen();
+      // Si se cierra deslizando, la prenda sale de donde la ha dejado el dedo
+      if (hacia) hacia.y += Number(gsap.getProperty(contenido.current, "y")) || 0;
       const tl = gsap.timeline({ onComplete: terminar });
-      tl.to(info.current, { opacity: 0, duration: DURACION.rapida, ease: CURVA.salida }, 0);
+      tl.to([info.current, ...dialogo.current!.querySelectorAll(".vista__cerrar, .vista__pasar")], { opacity: 0, duration: DURACION.rapida, ease: CURVA.salida }, 0);
       tl.to(fondo.current, { opacity: 0, duration: DURACION.media, ease: CURVA.transicion }, 0);
       if (hacia) {
         // Vuelve con la cara de delante, como está colgada
         gsap.set(caras.current, { scaleX: 1 });
         setCara("delante");
-        tl.to(contenido.current, { y: 0, duration: DURACION.rapida }, 0);
-        tl.to(lienzo.current, { ...hacia, duration: 0.55, ease: CURVA.transicion }, 0);
-      } else if (deslizando) {
-        tl.to(contenido.current, { y: window.innerHeight * 0.6, opacity: 0, duration: 0.35, ease: CURVA.salida }, 0);
+        tl.to(contenido.current, { y: 0, duration: 0.3 }, 0);
+        tl.to(lienzo.current, { ...hacia, duration: 0.45, ease: CURVA.transicion }, 0);
       } else {
         tl.to(contenido.current, { opacity: 0, duration: DURACION.rapida, ease: CURVA.salida }, 0);
       }
@@ -162,9 +188,11 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
     if (nueva === cara || girando) return;
     if (reducido()) {
       setCara(nueva);
+      setPedida(nueva);
       return;
     }
     setGirando(true);
+    setPedida(nueva);
     const { gsap } = await cargarMotor();
     gsap
       .timeline({ onComplete: () => setGirando(false) })
@@ -173,11 +201,11 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
   }
 
   // Deslizar hacia abajo para cerrar (sobre todo en el móvil)
-  const arrastre = useRef<{ y: number; id: number } | null>(null);
+  const arrastre = useRef<{ x: number; y: number; id: number; eje: "x" | "y" | null } | null>(null);
   const deslizado = useRef(false);
   function alPulsar(e: React.PointerEvent) {
     if (e.pointerType === "mouse" || cerrando.current) return;
-    arrastre.current = { y: e.clientY, id: e.pointerId };
+    arrastre.current = { x: e.clientX, y: e.clientY, id: e.pointerId, eje: null };
     deslizado.current = false;
   }
   // El arrastre va a ritmo del dedo: un solo fotograma por movimiento, sin esperas ni promesas por medio
@@ -191,8 +219,11 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
     const a = arrastre.current;
     const gsap = motor.current?.gsap;
     if (!a || a.id !== e.pointerId || !gsap) return;
+    const dx = Math.abs(e.clientX - a.x);
     const dy = Math.max(0, e.clientY - a.y);
-    if (dy > 8) deslizado.current = true;
+    if (!a.eje && Math.max(dx, dy) > 8) a.eje = dx > dy ? "x" : "y";
+    if (a.eje) deslizado.current = true;
+    if (a.eje !== "y") return;
     // Resistencia suave: cuanto más bajas, menos se mueve (como una hoja que tira)
     const y = dy < 160 ? dy : 160 + (dy - 160) * 0.5;
     gsap.set(contenido.current, { y, force3D: true });
@@ -202,11 +233,31 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
     const a = arrastre.current;
     if (!a || a.id !== e.pointerId) return;
     arrastre.current = null;
+    if (!a.eje) return;
+    // De lado: se le da la vuelta a la prenda
+    if (a.eje === "x") {
+      if (Math.abs(e.clientX - a.x) > 45) void verCara(cara === "delante" ? "detras" : "delante");
+      return;
+    }
     const dy = e.clientY - a.y;
-    if (dy > UMBRAL_CIERRE) return void cerrar(true);
+    if (dy > UMBRAL_CIERRE) return void cerrar();
     const { gsap } = await cargarMotor();
     gsap.to(contenido.current, { y: 0, duration: 0.35, ease: "back.out(1.4)" });
     gsap.to(fondo.current, { opacity: 1, duration: 0.3, ease: CURVA.entrada });
+  }
+
+  /** Se va a otra página o al formulario: se cierra sin animar y sin tocar el historial */
+  function irse(e: React.MouseEvent<HTMLAnchorElement>) {
+    // En pestaña nueva la vista se queda abierta
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    // Primero se cierra y después se navega: con la vista abierta, el foco y el scroll irían al sitio equivocado
+    e.preventDefault();
+    const destino = e.currentTarget.getAttribute("href")!;
+    document.documentElement.classList.remove("sin-scroll");
+    onIrse();
+    dialogo.current?.close();
+    onOcultarOrigen(false);
+    router.push(destino);
   }
 
   const estiloCara = (c: CaraPrenda): React.CSSProperties => ({
@@ -242,6 +293,9 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
         <div className="vista__escena" data-cierra onPointerDown={alPulsar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar}>
           <div
             className="vista__prenda"
+            onClick={() => {
+              if (!deslizado.current) setAmpliada(true);
+            }}
             style={{ "--aspecto": `${(x1 - x0) / (y1 - y0)}` } as React.CSSProperties}
           >
             <div
@@ -272,6 +326,20 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
               </div>
             </div>
           </div>
+          {vecinas.anterior && vecinas.siguiente && vecinas.anterior.slug !== prenda.slug ? (
+            <>
+              <button type="button" data-paso="anterior" className="vista__pasar vista__pasar--anterior" aria-label={`Anterior: ${vecinas.anterior.nombre}`} onClick={() => onVerPieza(vecinas.anterior!.slug, { cara, boton: "anterior" })}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+              <button type="button" data-paso="siguiente" className="vista__pasar vista__pasar--siguiente" aria-label={`Siguiente: ${vecinas.siguiente.nombre}`} onClick={() => onVerPieza(vecinas.siguiente!.slug, { cara, boton: "siguiente" })}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </>
+          ) : null}
         </div>
 
         {pareja ? (
@@ -282,14 +350,16 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
         ) : null}
         <div ref={info} className="vista__info">
           <span className="vista__asa" aria-hidden="true" />
-          <p className="vista__antetitulo">Equipación de colaboración</p>
+          <p className="vista__antetitulo" data-disponible={equipacion?.disponible || undefined}>
+            {equipacion?.disponible ? "Ya disponible" : equipacion?.con ? `Hecha con ${equipacion.con}` : "Equipación de colaboración"}
+          </p>
           <h2 id={idTitulo} className="vista__nombre">
             {prenda.nombre ?? <span className="pendiente">[NOMBRE]</span>}
           </h2>
           {pareja ? (
             <p className="vista__pareja">
               Va con{" "}
-              <button type="button" onClick={() => onVerPieza(pareja.slug)}>
+              <button type="button" data-paso="pareja" onClick={() => onVerPieza(pareja.slug, { cara, boton: "pareja" })}>
                 {pareja.nombre ?? (pareja.tipo === "short" ? "el short" : "el rashguard")}
               </button>
             </p>
@@ -303,26 +373,52 @@ export function VistaAmpliada({ prenda, origen, cambio, conTeclado, pareja, onVe
           ) : null}
           <div className="vista__caras-selector" role="group" aria-label="Ver la prenda">
             {(["delante", "detras"] as const).map((c) => (
-              <button key={c} type="button" aria-pressed={cara === c} onClick={() => void verCara(c)}>
+              <button key={c} type="button" aria-pressed={pedida === c} onClick={() => void verCara(c)}>
                 {c === "delante" ? "Delante" : "Detrás"}
               </button>
             ))}
           </div>
-          <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" className="boton-pedir vista__cta">
-            Escríbenos por Instagram
-            <span className="sr-only"> (se abre en una pestaña nueva)</span>
-          </a>
-          <p className="vista__nota">
-            {prenda.equipacion ? (
-              <Link href={`/colaboraciones/${prenda.equipacion}`} className="vista__pagina">
+          {/* Misma acción que en su página: pedirla si se puede; si no, una así para tu equipo */}
+          <div className="vista__acciones">
+            {equipacion?.disponible ? (
+              <a
+                href={INSTAGRAM_DM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="boton-pedir w-full"
+                style={equipacion.acento ? ({ "--cga-acento": equipacion.acento.acento } as React.CSSProperties) : undefined}
+                onClick={() => copiar(mensajeEquipacion(equipacion.nombre))}
+              >
+                {estado === "copiado" ? "Mensaje copiado: pégalo" : "Pídela por Instagram"}
+                <span className="sr-only"> (copia el mensaje y abre el chat en una pestaña nueva)</span>
+              </a>
+            ) : (
+              <Link href={`/colaboraciones${equipacion ? `?equipacion=${equipacion.slug}` : ""}#hablemos`} className="boton-pedir w-full" onClick={irse}>
+                Quiero una así para mi equipo
+              </Link>
+            )}
+            {equipacion ? (
+              <Link href={`/colaboraciones/${equipacion.slug}`} className="boton-secundario w-full" onClick={irse}>
                 Ver la equipación completa
               </Link>
-            ) : (
-              "¿Una así para tu academia o tu equipo? Hablemos."
-            )}
-          </p>
+            ) : null}
+            <p role="status" className="vista__estado">
+              {equipacion?.disponible
+                ? estado === "fallo"
+                  ? `No se ha podido copiar. Escríbenos: «${mensajeEquipacion(equipacion.nombre).trim()}» y tus tallas.`
+                  : "El botón copia el mensaje: pégalo en el chat con tus tallas."
+                : null}
+            </p>
+          </div>
         </div>
       </div>
+      {ampliada ? (
+        <Lupa
+          fotos={(["delante", "detras"] as const).map((c) => ({ src: prenda[c].src, alt: prenda[c].alt, ancho: ANCHO_IMAGEN, alto: ALTO_IMAGEN }))}
+          inicial={cara === "delante" ? 0 : 1}
+          onCerrar={() => setAmpliada(false)}
+        />
+      ) : null}
     </dialog>
   );
 }

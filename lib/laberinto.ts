@@ -137,13 +137,28 @@ export function direccionEntre(a: Celda, b: Celda): Direccion {
   return b.y > a.y ? "abajo" : "arriba";
 }
 
-/** Semilla que da un laberinto con una solución de longitud razonable (ni trivial ni eterna). */
+/** Cruces del camino correcto en los que hay que elegir (la salida del inicio también cuenta si tiene dos) */
+export function decisiones(l: Laberinto): number {
+  const camino = resolver(l);
+  return camino.slice(0, -1).filter((c, i) => salidasDe(l, c).length > (i === 0 ? 1 : 2)).length;
+}
+
+/** Semilla que da un laberinto con una solución de longitud razonable y varias decisiones (ni trivial ni eterna). */
 export function semillaJugable(columnas: number, filas: number, base: number): number {
   const minimo = Math.round((columnas + filas) * 1.3);
-  const maximo = Math.round(columnas * filas * 0.55);
-  for (let s = base, i = 0; i < 200; i++, s = (s * 1664525 + 1013904223) >>> 0) {
-    const largo = resolver(generar(columnas, filas, s)).length;
-    if (largo >= minimo && largo <= maximo) return s;
+  const maximo = Math.round(columnas * filas * 0.6);
+  let mejor = base;
+  let masDecisiones = -1;
+  for (let s = base >>> 0, i = 0; i < 300; i++, s = (Math.imul(s, 1664525) + 1013904223) >>> 0) {
+    const l = generar(columnas, filas, s);
+    const largo = resolver(l).length;
+    if (largo < minimo || largo > maximo) continue;
+    const n = decisiones(l);
+    if (n >= DECISIONES_MINIMAS) return s;
+    if (n > masDecisiones) [mejor, masDecisiones] = [s, n];
   }
-  return base;
+  return mejor;
 }
+
+/** Con menos, salir es cosa de dos toques y la prueba no prueba nada */
+export const DECISIONES_MINIMAS = 5;

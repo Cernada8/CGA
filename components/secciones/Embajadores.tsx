@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { AnimarTarjetas } from "@/components/animacion/AnimarTarjetas";
 import { Cinta } from "@/components/ui/Cinta";
+import { EQUIPACIONES } from "@/lib/equipaciones";
 import { ALTO_EMBAJADOR, ANCHO_EMBAJADOR, EMBAJADORES, type FotoEmbajador } from "@/lib/embajadores";
 
 // Móvil: retrato principal al 75 % del ancho y la segunda foto, pegada encima, al 42 %
@@ -9,14 +11,14 @@ const SIZES_SEGUNDA = "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 42vw";
 /** Orden en móvil (en escritorio, el de lib/embajadores.ts) */
 const ORDEN_MOVIL = ["shido-boris-esperanca", "enrique-mourinho", "chamo", "nayanesh-ayman"];
 
-/** Gente que entrena con CGA y la lleva puesta. Retratos grandes, nombre en grafiti, sin adornos.
- *  Escritorio: muro de 4 retratos escalonados; la segunda foto aparece al pasar el ratón.
+/** Gente que entrena con CGA y la lleva puesta. Retratos grandes, nombre encima y, si tiene equipación propia, el enlace.
+ *  Escritorio: fila de 4 retratos; la segunda foto aparece al pasar el ratón.
  *  Móvil: uno por fila, alternando lado, con la segunda foto pegada encima como en un muro (allí no hay ratón). */
 export function Embajadores() {
   return (
     <section aria-labelledby="embajadores" className="grano relative border-t border-gris-oscuro bg-negro">
-      <div className="mx-auto max-w-7xl px-4 pt-20 pb-24 sm:px-6 lg:pt-28 lg:pb-40">
-        <Cinta id="embajadores" entradilla="Entrenan duro y la llevan puesta. Dentro y fuera del tatami.">
+      <div className="mx-auto max-w-7xl px-4 pt-20 pb-20 sm:px-6 lg:py-24">
+        <Cinta id="embajadores" entradilla="Entrenan duro y visten CGA, dentro y fuera del tatami.">
           Embajadores
         </Cinta>
         <AnimarTarjetas>
@@ -24,7 +26,6 @@ export function Embajadores() {
             {EMBAJADORES.map((e) => (
               <li
                 key={e.slug}
-                data-anim="tarjeta"
                 // Móvil: su puesto y su lado (alterna: retrato a la izquierda, a la derecha…)
                 data-lado-movil={ORDEN_MOVIL.indexOf(e.slug) % 2 ? "derecha" : undefined}
                 style={{ "--orden-movil": ORDEN_MOVIL.indexOf(e.slug) } as React.CSSProperties}
@@ -36,6 +37,14 @@ export function Embajadores() {
                   </div>
                   <figcaption className="embajador__nombre">{e.nombre}</figcaption>
                 </figure>
+                {(() => {
+                  const suya = EQUIPACIONES.find((q) => q.de === e.nombre);
+                  return suya ? (
+                    <Link href={`/colaboraciones/${suya.slug}`} className="embajador__enlace">
+                      Su equipación: {suya.nombre}
+                    </Link>
+                  ) : null;
+                })()}
               </li>
             ))}
           </ul>

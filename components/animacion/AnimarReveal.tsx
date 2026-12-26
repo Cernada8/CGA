@@ -3,12 +3,12 @@
 import { useRef } from "react";
 import { useReveal } from "@/hooks/useReveal";
 
-/** Envoltorio cliente para revelar un bloque al entrar en pantalla (una vez). */
-export function AnimarReveal({ children, clip, escala, className = "" }: { children: React.ReactNode; clip?: boolean; escala?: number; className?: string }) {
+/** Envoltorio cliente para el asentamiento de una foto al entrar en pantalla (una vez). */
+export function AnimarReveal({ children, escala, className = "" }: { children: React.ReactNode; escala?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  useReveal(ref, { selector: "[data-anim-revelar]", clip, escala });
+  useReveal(ref, { escala });
   return (
-    <div ref={ref} className={`${clip ? "mascara-telon" : ""} ${className}`}>
+    <div ref={ref} className={`mascara-telon ${className}`}>
       {children}
     </div>
   );
